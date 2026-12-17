@@ -47,7 +47,7 @@ export function OnboardingFrame({ step, title, subtitle, back, footer, children 
             aria-valuenow={step}
             className="h-2 flex-1 overflow-hidden rounded-full bg-border"
           >
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${(step / TOTAL) * 100}%` }} />
+            <div className="h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out" style={{ transform: `scaleX(${step / TOTAL})` }} />
           </div>
           <span className="text-sm text-muted-foreground">
             Step {step} of {TOTAL}

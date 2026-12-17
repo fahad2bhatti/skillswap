@@ -52,19 +52,19 @@ export function SkillPicker({ tone, value, onChange, blocked, blockedNote, level
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="relative">
-        <Label htmlFor={`${tone}-search`} className="sr-only">
-          Search skills
-        </Label>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          id={`${tone}-search`}
-          type="search"
-          placeholder="Search skills"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-10"
-        />
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${tone}-search`}>Find a skill</Label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input
+            id={`${tone}-search`}
+            type="search"
+            placeholder="e.g. React, Figma, SQL"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
       </div>
 
       <section aria-labelledby={`${tone}-selected`} className="flex flex-col gap-2">
