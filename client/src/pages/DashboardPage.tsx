@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useDashboardQuery } from '@/api/dashboardApi'
 import { ErrorState } from '@/components/ErrorState'
+import { PageHeader } from '@/components/PageHeader'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { ActiveSwaps } from '@/features/dashboard/ActiveSwaps'
@@ -20,19 +21,16 @@ export function DashboardPage() {
   const hasAlerts = alertsFor(data).length > 0
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <h1 className="text-2xl font-bold">Home</h1>
-          <p className="text-muted-foreground">
-            {running === 0 ? 'No active swaps yet' : plural(running, 'active swap')}
-            {data.incomingRequests > 0 && `, ${plural(data.incomingRequests, 'request')} waiting`}.
-          </p>
-        </div>
-        <Link to="/discover" className={buttonVariants({ className: 'hidden lg:inline-flex' })}>
-          <Search className="size-5" aria-hidden />
-          Find a match
-        </Link>
-      </header>
+      <PageHeader
+        title="Home"
+        subtitle={`${running === 0 ? 'No active swaps yet' : plural(running, 'active swap')}${data.incomingRequests > 0 ? `, ${plural(data.incomingRequests, 'request')} waiting` : ''}.`}
+        action={
+          <Link to="/discover" className={buttonVariants({ className: 'hidden lg:inline-flex' })}>
+            <Search className="size-5" aria-hidden />
+            Find a match
+          </Link>
+        }
+      />
 
       {/* DOM order = mobile order (ledger, needs you, swaps, trust); desktop puts the last two in a side column. */}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">

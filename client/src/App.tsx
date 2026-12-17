@@ -3,9 +3,12 @@ import { AppShell } from '@/components/AppShell'
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards'
 import { OnboardingLayout } from '@/features/onboarding/OnboardingLayout'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MatchProfilePage } from '@/pages/MatchProfilePage'
 import { Placeholder } from '@/pages/Placeholder'
+import { RequestComposerPage } from '@/pages/RequestComposerPage'
 import { SetupBasicPage } from '@/pages/onboarding/SetupBasicPage'
 import { SetupLearnPage } from '@/pages/onboarding/SetupLearnPage'
 import { SetupTeachPage } from '@/pages/onboarding/SetupTeachPage'
@@ -30,9 +33,9 @@ export default function App() {
           </Route>
           <Route element={<AppShell />}>
             <Route path="/home" element={<DashboardPage />} />
-            <Route path="/discover" element={<Placeholder title="Discover" />} />
-            <Route path="/people/:id" element={<Placeholder title="Match profile" />} />
-            <Route path="/request/:userId" element={<Placeholder title="Request a swap" />} />
+            <Route path="/discover" element={<DiscoverPage />} />
+            <Route path="/people/:id" element={<MatchProfilePage />} />
+            <Route path="/request/:userId" element={<RequestComposerPage />} />
             <Route path="/swaps" element={<Placeholder title="Swaps" />} />
             <Route path="/swaps/:id" element={<Placeholder title="Swap" />} />
             <Route path="/swaps/:id/review" element={<Placeholder title="Review" />} />

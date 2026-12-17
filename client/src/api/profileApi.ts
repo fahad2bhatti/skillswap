@@ -1,6 +1,6 @@
 import { authApi } from './authApi'
 import { baseApi } from './baseApi'
-import type { GithubImport, Me, ProfileInput, Skill, SkillPick } from './types'
+import type { GithubImport, Me, ProfileInput, PublicUser, Skill, SkillPick } from './types'
 
 // Both PUTs return the fresh Me, so it goes straight into the cache instead of a refetch.
 async function storeMe(queryFulfilled: Promise<{ data: Me }>, dispatch: (action: ReturnType<typeof setMe>) => unknown) {
@@ -15,6 +15,7 @@ const setMe = (me: Me) => authApi.util.upsertQueryData('me', undefined, me)
 export const profileApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     skills: build.query<Skill[], void>({ query: () => '/skills', keepUnusedDataFor: 3600 }),
+    user: build.query<PublicUser, string>({ query: (id) => `/users/${id}`, providesTags: (_r, _e, id) => [{ type: 'User', id }] }),
     updateProfile: build.mutation<Me, ProfileInput>({
       query: (body) => ({ url: '/profile', method: 'PUT', body }),
       onQueryStarted: (_arg, { dispatch, queryFulfilled }) => storeMe(queryFulfilled, dispatch),
@@ -31,4 +32,4 @@ export const profileApi = baseApi.injectEndpoints({
   }),
 })
 
-export const { useSkillsQuery, useUpdateProfileMutation, useUpdateSkillsMutation, useGithubImportMutation } = profileApi
+export const { useUserQuery, useSkillsQuery, useUpdateProfileMutation, useUpdateSkillsMutation, useGithubImportMutation } = profileApi

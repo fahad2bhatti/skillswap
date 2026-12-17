@@ -123,3 +123,46 @@ export interface Dashboard {
   incomingRequests: number
   sessionsToConfirm: number
 }
+
+export interface SkillRef {
+  id: number
+  name: string
+  level: SkillLevel
+}
+
+export interface Match {
+  user: { id: string; name: string; bio: string | null; university: string | null; city: string | null; isBot: boolean }
+  score: number
+  mutual: boolean
+  /** Skills they can teach me. */
+  theyTeach: SkillRef[]
+  /** Skills I can teach them. */
+  iTeach: SkillRef[]
+  suggested: { iTeachSkillId: number; theyTeachSkillId: number } | null
+  reasons: string[]
+  trustScore: number
+  existingSwapId: string | null
+}
+
+export interface PublicUser {
+  id: string
+  name: string
+  bio: string | null
+  university: string | null
+  city: string | null
+  githubUsername: string | null
+  isBot: boolean
+  memberSince: string
+  skills: MySkill[]
+  stats: UserStats
+  reviews: { id: string; rating: number; comment: string | null; reviewer: { id: string; name: string }; createdAt: string }[]
+  certificates: { swapId: string; taught: string; learned: string; partner: string; completedAt: string }[]
+}
+
+export interface SwapRequestInput {
+  receiverId: string
+  iTeachSkillId: number
+  theyTeachSkillId: number
+  message?: string
+  sessionsEach?: number
+}
