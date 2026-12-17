@@ -12,7 +12,7 @@ createRoot(document.getElementById('root')!).render(
     <Provider store={store}>
       <MotionConfig reducedMotion="user">
         <App />
-        <Toaster position="top-center" richColors closeButton />
+        <Toaster position="bottom-right" mobileOffset={{ bottom: 84 }} richColors closeButton />
       </MotionConfig>
     </Provider>
   </StrictMode>,
