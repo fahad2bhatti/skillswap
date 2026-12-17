@@ -1,14 +1,52 @@
-import { ArrowLeftRight, BookOpenCheck, FileSignature, Users } from 'lucide-react'
+import { BookOpenCheck, FileSignature, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { Button, buttonVariants } from '@/components/ui/button'
+import type { Ledger, Match } from '@/api/types'
 import { useTryDemo } from '@/features/auth/useAuth'
+import { LedgerCard } from '@/features/dashboard/LedgerCard'
+import { MatchCard } from '@/features/discover/MatchCard'
 
 const STEPS = [
   { icon: Users, title: 'Match', text: 'Find someone who teaches what you want and wants what you teach.' },
   { icon: FileSignature, title: 'Sign', text: 'Agree a session plan. Both of you sign the swap contract.' },
   { icon: BookOpenCheck, title: 'Learn', text: 'Teach, learn and confirm every session. The ledger keeps it fair.' },
 ]
+
+// What a Try Demo account sees: Sara's active swap and Hamza's request (server/src/services/demo.ts).
+const PREVIEW_LEDGER: Ledger = {
+  entries: [
+    { partnerId: 'sara', partnerName: 'Sara Ahmed', given: 1, received: 2, balance: -1 },
+    { partnerId: 'ayesha', partnerName: 'Ayesha Malik', given: 4, received: 4, balance: 0 },
+  ],
+  totalGiven: 5,
+  totalReceived: 6,
+  youOwe: 1,
+  owedToYou: 0,
+}
+const PREVIEW_MATCH: Match = {
+  user: { id: 'hamza', name: 'Hamza Khan', bio: null, university: 'NUST', city: 'Islamabad', isBot: true },
+  score: 82,
+  mutual: true,
+  theyTeach: [{ id: 1, name: 'Python', level: 'advanced' }],
+  iTeach: [{ id: 2, name: 'TypeScript', level: 'intermediate' }],
+  suggested: null,
+  reasons: ['Can teach you Python (advanced)', 'Wants to learn TypeScript, which you teach'],
+  trustScore: 50,
+  existingSwapId: null,
+}
+
+/** The real dashboard and Discover cards with sample data; decorative, so hidden from screen readers and not focusable. */
+function ProductPreview() {
+  return (
+    <div aria-hidden inert className="pointer-events-none mx-auto flex w-full max-w-sm flex-col gap-3 select-none">
+      <LedgerCard ledger={PREVIEW_LEDGER} />
+      <ul>
+        <MatchCard match={PREVIEW_MATCH} />
+      </ul>
+    </div>
+  )
+}
 
 export function LandingPage() {
   const { start, isLoading } = useTryDemo()
@@ -21,18 +59,6 @@ export function LandingPage() {
         </header>
 
         <main className="grid flex-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className="flex items-center justify-center gap-4 lg:order-2" aria-hidden>
-            <div className="flex aspect-[13/15] max-w-44 flex-1 flex-col items-center justify-center gap-4 rounded-2xl bg-teach-bg">
-              <span className="size-12 rounded-full bg-primary" />
-              <span className="font-semibold text-teach">Flutter</span>
-            </div>
-            <ArrowLeftRight className="size-10 flex-none text-primary" strokeWidth={1.75} />
-            <div className="flex aspect-[13/15] max-w-44 flex-1 flex-col items-center justify-center gap-4 rounded-2xl bg-learn-bg">
-              <span className="size-12 rounded-full bg-learn" />
-              <span className="font-semibold text-learn">React</span>
-            </div>
-          </div>
-
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
               <h1 className="text-3xl leading-tight font-bold lg:text-4xl">Trade skills. Build together.</h1>
@@ -73,6 +99,8 @@ export function LandingPage() {
               ))}
             </ol>
           </div>
+
+          <ProductPreview />
         </main>
       </div>
     </div>
