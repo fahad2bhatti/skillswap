@@ -1,28 +1,33 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { AppShell } from '@/components/AppShell'
-import { CertificatePage } from '@/pages/CertificatePage'
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards'
 import { OnboardingLayout } from '@/features/onboarding/OnboardingLayout'
-import { DashboardPage } from '@/pages/DashboardPage'
-import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
-import { MatchProfilePage } from '@/pages/MatchProfilePage'
-import { MyProfilePage } from '@/pages/MyProfilePage'
-import { MySkillsPage } from '@/pages/MySkillsPage'
-import { ReviewPage } from '@/pages/ReviewPage'
-import { SettingsPage } from '@/pages/SettingsPage'
-import { RequestComposerPage } from '@/pages/RequestComposerPage'
-import { SetupBasicPage } from '@/pages/onboarding/SetupBasicPage'
-import { SetupLearnPage } from '@/pages/onboarding/SetupLearnPage'
-import { SetupTeachPage } from '@/pages/onboarding/SetupTeachPage'
-import { SignupPage } from '@/pages/SignupPage'
-import { SwapPage } from '@/pages/SwapPage'
-import { SwapsPage } from '@/pages/SwapsPage'
+
+// Landing and sign-in load with the first bundle; every other page loads on demand.
+const CertificatePage = lazy(() => import('@/pages/CertificatePage').then((m) => ({ default: m.CertificatePage })))
+const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+const DiscoverPage = lazy(() => import('@/pages/DiscoverPage').then((m) => ({ default: m.DiscoverPage })))
+const MatchProfilePage = lazy(() => import('@/pages/MatchProfilePage').then((m) => ({ default: m.MatchProfilePage })))
+const MyProfilePage = lazy(() => import('@/pages/MyProfilePage').then((m) => ({ default: m.MyProfilePage })))
+const MySkillsPage = lazy(() => import('@/pages/MySkillsPage').then((m) => ({ default: m.MySkillsPage })))
+const ReviewPage = lazy(() => import('@/pages/ReviewPage').then((m) => ({ default: m.ReviewPage })))
+const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const RequestComposerPage = lazy(() => import('@/pages/RequestComposerPage').then((m) => ({ default: m.RequestComposerPage })))
+const SetupBasicPage = lazy(() => import('@/pages/onboarding/SetupBasicPage').then((m) => ({ default: m.SetupBasicPage })))
+const SetupLearnPage = lazy(() => import('@/pages/onboarding/SetupLearnPage').then((m) => ({ default: m.SetupLearnPage })))
+const SetupTeachPage = lazy(() => import('@/pages/onboarding/SetupTeachPage').then((m) => ({ default: m.SetupTeachPage })))
+const SignupPage = lazy(() => import('@/pages/SignupPage').then((m) => ({ default: m.SignupPage })))
+const SwapPage = lazy(() => import('@/pages/SwapPage').then((m) => ({ default: m.SwapPage })))
+const SwapsPage = lazy(() => import('@/pages/SwapsPage').then((m) => ({ default: m.SwapsPage })))
 
 export default function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<PageSkeleton />}>
       <Routes>
         <Route element={<RedirectIfAuthed />}>
           <Route path="/" element={<LandingPage />} />
@@ -53,6 +58,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }
