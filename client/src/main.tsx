@@ -1,10 +1,19 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
+import { Provider } from 'react-redux'
+import { Toaster } from 'sonner'
+import { store } from '@/app/store'
+import App from './App'
 import './index.css'
-import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <MotionConfig reducedMotion="user">
+        <App />
+        <Toaster position="top-center" richColors closeButton />
+      </MotionConfig>
+    </Provider>
   </StrictMode>,
 )
