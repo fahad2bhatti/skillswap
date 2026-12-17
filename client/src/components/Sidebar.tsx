@@ -14,7 +14,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Sidebar() {
   const logout = useLogout()
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-6 border-r border-border bg-card p-4 lg:flex">
+    <aside className="sticky top-0 z-40 hidden h-dvh w-60 flex-none flex-col gap-6 overflow-y-auto border-r border-border bg-card p-4 lg:flex">
       <div className="px-2 pt-2">
         <Logo />
       </div>
