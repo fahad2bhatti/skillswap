@@ -1,5 +1,4 @@
 import { Suspense } from 'react'
-import { motion } from 'motion/react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { BottomNav } from './BottomNav'
 import { PageSkeleton } from './PageSkeleton'
@@ -16,10 +15,10 @@ export function AppShell() {
         <TopBar />
         <main className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-[calc(68px+24px)] lg:px-8 lg:pt-8 lg:pb-12">
           <Suspense fallback={<PageSkeleton />}>
-            {/* Each page fades up when the route changes (not on ?tab= changes). */}
-            <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+            {/* Each page fades up when the route changes (not on ?tab= changes). CSS, so the shell needs no animation library. */}
+            <div key={pathname} className="page-enter">
               <Outlet />
-            </motion.div>
+            </div>
           </Suspense>
         </main>
       </div>

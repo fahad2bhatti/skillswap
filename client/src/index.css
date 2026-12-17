@@ -179,3 +179,12 @@
   50% { border-radius: 63% 37% 44% 56% / 55% 38% 62% 45%; transform: translateX(-50%) rotate(25deg) scale(1.06); }
   100% { border-radius: 38% 62% 51% 49% / 47% 61% 39% 53%; transform: translateX(-50%) rotate(-15deg) scale(0.96); }
 }
+
+/* Page change inside the app: a short fade up. */
+.page-enter {
+  animation: page-enter 0.22s ease-out both;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
