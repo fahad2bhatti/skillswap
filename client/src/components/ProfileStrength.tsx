@@ -11,7 +11,7 @@ function missing(me: Me): { label: string; to: string }[] {
   if (!me.bio) out.push({ label: 'Add a short bio', to: '/settings' })
   if (!me.university) out.push({ label: 'Add your university', to: '/settings' })
   if (!me.city) out.push({ label: 'Add your city', to: '/settings' })
-  if (!me.githubUsername) out.push({ label: 'Add your GitHub', to: '/settings' })
+  if (!me.githubUsername) out.push({ label: 'Import your GitHub', to: '/profile/skills' })
   return out
 }
 
