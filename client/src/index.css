@@ -97,7 +97,7 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground text-[15px] leading-normal antialiased;
+    @apply bg-background text-foreground text-[15px] leading-[1.45] antialiased;
     }
   html {
     @apply font-sans;
