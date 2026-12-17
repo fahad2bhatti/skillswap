@@ -36,7 +36,7 @@ export function LogSessionForm({ swapId, number, suggestedTopic, partnerFirst }:
   })
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 rounded-[10px] border border-dashed border-input p-3.5">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 border-b border-border pb-4">
       <h3 className="font-bold">Log session {number} you taught</h3>
       <Field id="topic" label="Topic" error={errors.topic?.message} {...register('topic')} />
       <Field id="date" label="Date" type="date" error={errors.date?.message} {...register('date')} />
