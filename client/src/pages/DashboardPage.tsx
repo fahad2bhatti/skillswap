@@ -32,7 +32,7 @@ export function DashboardPage() {
           <h1 className="text-2xl leading-tight font-bold lg:text-[32px]">Welcome back, {firstName(data.user.name)}</h1>
           <p className="text-muted-foreground lg:text-[17px]">{subtitle(active, data.incomingRequests)}</p>
         </div>
-        <Link to="/discover" className={buttonVariants({ size: 'lg', className: 'hidden flex-none sm:inline-flex' })}>
+        <Link to="/discover" className={buttonVariants({ size: 'lg', className: 'hidden w-auto flex-none sm:inline-flex' })}>
           Find a match
         </Link>
       </header>
