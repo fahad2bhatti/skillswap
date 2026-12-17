@@ -50,14 +50,16 @@ export function SkillPicker({ tone, value, onChange, blocked, blockedNote, level
   const remove = (id: number) => onChange(value.filter((v) => v.skillId !== id))
   const setLevel = (id: number, level: SkillLevel) => onChange(value.map((v) => (v.skillId === id ? { ...v, level } : v)))
 
+  const searchId = `${tone}-search` // the visible "Find a skill" label points here
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${tone}-search`}>Find a skill</Label>
+        <Label htmlFor={searchId}>Find a skill</Label>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
-            id={`${tone}-search`}
+            id={searchId}
             type="search"
             placeholder="e.g. React, Figma, SQL"
             value={query}
