@@ -1,5 +1,5 @@
 import { baseApi } from './baseApi'
-import type { Match, SessionInput, SwapDetail, SwapListItem, SwapRequestInput, SwapView } from './types'
+import type { Certificate, Match, SessionInput, SwapDetail, SwapListItem, SwapRequestInput, SwapView } from './types'
 
 type Action = 'accept' | 'decline' | 'cancel' | 'sign' | 'regenerate-plan'
 
@@ -25,10 +25,26 @@ export const swapsApi = baseApi.injectEndpoints({
       query: ({ sessionId }) => ({ url: `/sessions/${sessionId}/confirm`, method: 'POST' }),
       invalidatesTags: (_r, _e, { swapId }) => [{ type: 'Swap', id: swapId }, 'Swaps', 'Dashboard', 'Ledger', 'Me', 'User'],
     }),
+    review: build.mutation<{ rating: number; comment: string }, { swapId: string; rating: number; comment: string }>({
+      query: ({ swapId, ...body }) => ({ url: `/swaps/${swapId}/review`, method: 'POST', body }),
+      // Put the review into the cached swap right away, so the swap page never flashes "Leave a review".
+      async onQueryStarted({ swapId }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled
+          dispatch(swapsApi.util.updateQueryData('swap', swapId, (s) => void (s.myReview = { rating: data.rating, comment: data.comment })))
+        } catch {
+          // The page shows the error.
+        }
+      },
+      invalidatesTags: ['User', 'Dashboard', 'Me'],
+    }),
+    certificate: build.query<Certificate, string>({ query: (id) => `/certificates/${id}` }),
   }),
 })
 
 export const {
+  useReviewMutation,
+  useCertificateQuery,
   useMatchesQuery,
   useSwapsQuery,
   useSwapQuery,

@@ -192,3 +192,10 @@ export interface SessionInput {
   notes?: string
   scheduledAt?: string | null
 }
+
+export interface Certificate {
+  id: string
+  completedAt: string
+  sessionsEach: number
+  people: { name: string; taught: string; learned: string }[]
+}
