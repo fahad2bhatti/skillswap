@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { Outlet, useOutletContext } from 'react-router-dom'
 import { useMeQuery } from '@/api/authApi'
 import type { SkillPick, SkillType } from '@/api/types'
@@ -17,7 +18,11 @@ export function OnboardingLayout() {
     (me?.skills ?? []).filter((s) => s.type === type).map(({ skillId, level }) => ({ skillId, level }))
   const [teach, setTeach] = useState(() => from('teach'))
   const [learn, setLearn] = useState(() => from('learn'))
-  return <Outlet context={{ teach, learn, setTeach, setLearn } satisfies Draft} />
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Outlet context={{ teach, learn, setTeach, setLearn } satisfies Draft} />
+    </Suspense>
+  )
 }
 
 export const useSkillDraft = () => useOutletContext<Draft>()
