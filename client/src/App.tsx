@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
+import { CertificatePage } from '@/pages/CertificatePage'
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards'
 import { OnboardingLayout } from '@/features/onboarding/OnboardingLayout'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -7,7 +8,10 @@ import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MatchProfilePage } from '@/pages/MatchProfilePage'
-import { Placeholder } from '@/pages/Placeholder'
+import { MyProfilePage } from '@/pages/MyProfilePage'
+import { MySkillsPage } from '@/pages/MySkillsPage'
+import { ReviewPage } from '@/pages/ReviewPage'
+import { SettingsPage } from '@/pages/SettingsPage'
 import { RequestComposerPage } from '@/pages/RequestComposerPage'
 import { SetupBasicPage } from '@/pages/onboarding/SetupBasicPage'
 import { SetupLearnPage } from '@/pages/onboarding/SetupLearnPage'
@@ -25,7 +29,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
         </Route>
-        <Route path="/certificate/:id" element={<Placeholder title="Certificate" />} />
+        <Route path="/certificate/:id" element={<CertificatePage />} />
 
         <Route element={<RequireAuth />}>
           <Route element={<OnboardingLayout />}>
@@ -40,10 +44,10 @@ export default function App() {
             <Route path="/request/:userId" element={<RequestComposerPage />} />
             <Route path="/swaps" element={<SwapsPage />} />
             <Route path="/swaps/:id" element={<SwapPage />} />
-            <Route path="/swaps/:id/review" element={<Placeholder title="Review" />} />
-            <Route path="/profile" element={<Placeholder title="Profile" />} />
-            <Route path="/profile/skills" element={<Placeholder title="My skills" />} />
-            <Route path="/settings" element={<Placeholder title="Settings" />} />
+            <Route path="/swaps/:id/review" element={<ReviewPage />} />
+            <Route path="/profile" element={<MyProfilePage />} />
+            <Route path="/profile/skills" element={<MySkillsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
 

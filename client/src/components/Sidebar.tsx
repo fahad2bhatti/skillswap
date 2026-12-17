@@ -35,7 +35,7 @@ export function Sidebar() {
           <Settings className="size-5" strokeWidth={1.75} aria-hidden />
           Settings
         </NavLink>
-        <button type="button" onClick={logout} className={linkClass({ isActive: false })}>
+        <button type="button" onClick={() => logout()} className={linkClass({ isActive: false })}>
           <LogOut className="size-5" strokeWidth={1.75} aria-hidden />
           Log out
         </button>

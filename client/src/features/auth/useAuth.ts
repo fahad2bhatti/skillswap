@@ -31,11 +31,11 @@ export function useTryDemo() {
   return { start, isLoading }
 }
 
-/** Clears the session; RequireAuth then sends the user to /login. */
+/** Clears the session; RequireAuth then sends the user to `to` (default /login). */
 export function useLogout() {
   const dispatch = useAppDispatch()
-  return () => {
-    dispatch(logout())
+  return (to?: string) => {
+    dispatch(logout(to))
     dispatch(baseApi.util.resetApiState())
   }
 }

@@ -32,7 +32,7 @@ export function OnboardingFrame({ step, title, subtitle, back, footer, children 
           <span className="w-3" />
         )}
         <span className="flex-1 text-lg font-bold">Set up profile</span>
-        <Button variant="ghost" size="sm" onClick={logout}>
+        <Button variant="ghost" size="sm" onClick={() => logout()}>
           Log out
         </Button>
       </header>

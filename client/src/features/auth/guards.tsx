@@ -6,11 +6,11 @@ import { PageSkeleton } from '@/components/PageSkeleton'
 
 /** Logged-in users only; people with no skills yet are sent to onboarding first. */
 export function RequireAuth() {
-  const token = useAppSelector((s) => s.auth.token)
+  const { token, afterLogout } = useAppSelector((s) => s.auth)
   const location = useLocation()
   const { data: me, isLoading, isError, error, refetch } = useMeQuery(undefined, { skip: !token })
 
-  if (!token) return <Navigate to="/login" replace />
+  if (!token) return <Navigate to={afterLogout ?? '/login'} replace />
   if (isLoading) return <PageSkeleton />
   if (isError || !me) return <ErrorState error={error} onRetry={refetch} />
   if (me.skills.length === 0 && !location.pathname.startsWith('/onboarding')) {
