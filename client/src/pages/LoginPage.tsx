@@ -39,8 +39,8 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Log in</h1>
-        <p className="text-muted-foreground">Continue to your swaps.</p>
+        <h1 className="text-2xl font-bold">Sign in</h1>
+        <p className="text-muted-foreground">Continue to your exchanges.</p>
       </div>
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -68,7 +68,7 @@ export function LoginPage() {
           )}
         </div>
         <Button type="submit" size="lg" disabled={isLoading}>
-          {isLoading ? 'Logging in…' : 'Log in'}
+          {isLoading ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
 

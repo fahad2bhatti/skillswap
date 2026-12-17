@@ -1,6 +1,7 @@
-import { ArrowLeftRight, BookOpenCheck, FileSignature, Users } from 'lucide-react'
+import { BookOpenCheck, FileSignature, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
+import { SwapPreview } from '@/components/SwapPreview'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useTryDemo } from '@/features/auth/useAuth'
 
@@ -16,26 +17,21 @@ export function LandingPage() {
   return (
     <div className="min-h-svh bg-card">
       <div className="mx-auto flex min-h-svh max-w-5xl flex-col gap-10 px-6 py-8 lg:py-12">
-        <header>
-          <Logo />
+        <header className="flex items-center justify-between gap-4">
+          <Logo className="h-11" />
+          <Link to="/login" className={buttonVariants({ variant: 'outline', className: 'hidden sm:inline-flex' })}>
+            Sign in
+          </Link>
         </header>
 
-        <main className="grid flex-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className="flex items-center justify-center gap-4 lg:order-2" aria-hidden>
-            <div className="flex aspect-[13/15] max-w-44 flex-1 flex-col items-center justify-center gap-4 rounded-2xl bg-teach-bg">
-              <span className="size-12 rounded-full bg-primary" />
-              <span className="font-semibold text-teach">Flutter</span>
-            </div>
-            <ArrowLeftRight className="size-10 flex-none text-primary" strokeWidth={1.75} />
-            <div className="flex aspect-[13/15] max-w-44 flex-1 flex-col items-center justify-center gap-4 rounded-2xl bg-learn-bg">
-              <span className="size-12 rounded-full bg-learn" />
-              <span className="font-semibold text-learn">React</span>
-            </div>
+        <main className="grid flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
+          <div className="order-last flex justify-center rounded-2xl bg-[#E8F3F6] p-4 sm:p-8">
+            <SwapPreview />
           </div>
 
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
-              <h1 className="text-3xl leading-tight font-bold lg:text-4xl">Trade skills. Build together.</h1>
+              <h1 className="text-3xl leading-tight font-bold lg:text-5xl">Trade skills. Build together.</h1>
               <p className="text-muted-foreground">
                 Your skills are your currency: teach one, learn another. Match with people who want what you know and know what you want.
                 Every session is tracked, so nobody walks away owing.
@@ -52,7 +48,7 @@ export function LandingPage() {
               <p className="text-center text-sm text-muted-foreground">
                 Already a member?{' '}
                 <Link to="/login" className="font-semibold text-teach underline-offset-4 hover:underline focus-visible:underline">
-                  Log in
+                  Sign in
                 </Link>
               </p>
             </div>

@@ -54,10 +54,11 @@ export function WorkspaceHeader({ swap }: { swap: SwapDetail }) {
 
 /** One side of the plan as a checklist; steps tick as sessions get confirmed. */
 export function PlanChecklist({ who, skill, steps, done }: { who: string; skill: string; steps: PlanStep[]; done: number }) {
+  const { data: me } = useMeQuery()
   return (
     <Card>
       <div className="flex items-center gap-3">
-        <Avatar name={who === 'You' ? 'You' : who} className="size-11" />
+        <Avatar name={who === 'You' ? (me?.name ?? 'You') : who} className="size-11" />
         <div className="flex min-w-0 flex-col">
           <h2 className="text-base font-bold">{who === 'You' ? 'You teach' : `${firstName(who)} teaches`}</h2>
           <p className="text-sm text-muted-foreground">
