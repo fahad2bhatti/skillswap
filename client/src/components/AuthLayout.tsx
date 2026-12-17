@@ -17,24 +17,24 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </div>
       <aside className="hidden flex-col justify-center gap-6 bg-[#E8F3F6] px-14 lg:flex">
-                <p className="max-w-lg text-4xl leading-tight font-bold">
+        <p className="max-w-lg text-4xl leading-tight font-bold">
           You bring a skill. Someone else brings the one you need.
         </p>
         <div className="flex max-w-lg items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-3">
-            <Avatar name="Hamza Raza" />
+            <Avatar name="Sara Ahmed" />
             <div className="flex flex-col gap-1">
-              <span className="font-semibold">Hamza R.</span>
+              <span className="font-semibold">Sara A.</span>
               <span className="w-fit rounded-full bg-teach-bg px-2.5 py-1 text-xs font-semibold text-teach">Teaches Flutter</span>
             </div>
           </div>
           <ArrowLeftRight className="size-6 text-primary" aria-hidden />
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-              <span className="font-semibold">Sara A.</span>
-              <span className="w-fit rounded-full bg-learn-bg px-2.5 py-1 text-xs font-semibold text-learn">Teaches React</span>
+              <span className="font-semibold">Hamza K.</span>
+              <span className="w-fit rounded-full bg-learn-bg px-2.5 py-1 text-xs font-semibold text-learn">Teaches Python</span>
             </div>
-            <Avatar name="Sara Ahmed" />
+            <Avatar name="Hamza Khan" />
           </div>
         </div>
       </aside>
