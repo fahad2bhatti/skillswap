@@ -1,4 +1,4 @@
-import { Award, CircleSlash, Hourglass, Star } from 'lucide-react'
+import { CircleSlash, Hourglass, Video } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useSwapQuery } from '@/api/swapsApi'
@@ -8,14 +8,11 @@ import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { PageSkeleton } from '@/components/PageSkeleton'
-import { Stars } from '@/components/Stars'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ContractCard } from '@/features/swaps/ContractCard'
-import { PlanList } from '@/features/swaps/PlanList'
-import { SessionsPanel } from '@/features/swaps/SessionsPanel'
-import { StatusChip } from '@/features/swaps/StatusChip'
 import { useSwapAction } from '@/features/swaps/useSwapAction'
 import { waitingOnBot } from '@/features/swaps/waiting'
+import { NextStepCard, OverallProgress, PlanChecklist, SessionTimeline, WorkspaceHeader } from '@/features/swaps/Workspace'
 import { ago, firstName } from '@/lib/format'
 
 function PendingCard({ swap }: { swap: SwapDetail }) {
@@ -71,42 +68,6 @@ function PendingCard({ swap }: { swap: SwapDetail }) {
   )
 }
 
-function CompletedCard({ swap }: { swap: SwapDetail }) {
-  return (
-    <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="done-title">
-      <div className="flex items-center gap-2">
-        <Award className="size-5 text-success" aria-hidden />
-        <h2 id="done-title" className="text-base font-bold">
-          Swap complete
-        </h2>
-      </div>
-      <p className="text-muted-foreground">
-        Both of you taught all {swap.sessionsEach} sessions{swap.completedAt && `, finished ${ago(swap.completedAt)}`}.
-      </p>
-      {swap.myReview && (
-        <div className="flex flex-col gap-1 rounded-[10px] bg-muted p-3">
-          <span className="flex items-center gap-2 text-sm font-semibold">
-            Your review <Stars rating={swap.myReview.rating} />
-          </span>
-          {swap.myReview.comment && <p className="text-sm">{swap.myReview.comment}</p>}
-        </div>
-      )}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Link to={`/certificate/${swap.id}`} className={buttonVariants()}>
-          <Award className="size-5" aria-hidden />
-          View certificate
-        </Link>
-        {!swap.myReview && (
-          <Link to={`/swaps/${swap.id}/review`} className={buttonVariants({ variant: 'outline' })}>
-            <Star className="size-5" aria-hidden />
-            Leave a review
-          </Link>
-        )}
-      </div>
-    </section>
-  )
-}
-
 export function SwapPage() {
   const { id = '' } = useParams()
   const [poll, setPoll] = useState(0)
@@ -120,52 +81,53 @@ export function SwapPage() {
   if (isError || !swap) return <ErrorState error={error} onRetry={refetch} />
 
   const name = swap.partner?.name ?? 'Former member'
-  const first = firstName(name)
   const confirmedBy = (mine: boolean) => swap.sessions.filter((s) => s.iTaught === mine && s.status === 'confirmed').length
+  const running = swap.status === 'active' || swap.status === 'completed'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
-        title={name}
+        title={running ? 'Exchange workspace' : swap.status === 'accepted' ? 'Swap contract' : 'Swap request'}
         back="/swaps"
-        subtitle={
-          <>
-            You teach {swap.iTeach.name} · {first} teaches {swap.theyTeach.name}
-            {swap.partner && (
-              <>
-                {' · '}
-                <Link to={`/people/${swap.partner.id}`} className="font-semibold text-teach underline-offset-4 hover:underline focus-visible:underline">
-                  Profile
-                </Link>
-              </>
-            )}
-          </>
-        }
+        subtitle={running ? 'Both sides teach and both sides learn.' : `With ${name}`}
         action={
-          <div className="pt-2">
-            <StatusChip status={swap.status} />
-          </div>
+          swap.status === 'active' && swap.meetUrl ? (
+            <a href={swap.meetUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', className: 'hidden sm:inline-flex' })}>
+              <Video className="size-5" aria-hidden />
+              Open meeting link
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          ) : undefined
         }
       />
+
+      <WorkspaceHeader swap={swap} />
 
       {swap.status === 'pending' && <PendingCard swap={swap} />}
       {swap.status === 'accepted' && <ContractCard swap={swap} />}
 
-      {(swap.status === 'active' || swap.status === 'completed') && (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-4">
-            {swap.status === 'completed' && <CompletedCard swap={swap} />}
-            <SessionsPanel swap={swap} />
+      {running && (
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(300px,0.9fr)]">
+          <div className="flex flex-col gap-5 lg:order-last">
+            <OverallProgress swap={swap} />
+            {swap.status === 'active' && swap.meetUrl && (
+              <a href={swap.meetUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', className: 'sm:hidden' })}>
+                <Video className="size-5" aria-hidden />
+                Open meeting link
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            )}
+            <NextStepCard swap={swap} />
           </div>
-          {swap.plan && (
-            <section aria-labelledby="plan-title" className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
-              <h2 id="plan-title" className="text-base font-bold">
-                Signed plan
-              </h2>
-              <PlanList title={`You teach ${swap.iTeach.name}`} steps={swap.plan.iTeach} done={confirmedBy(true)} tone="teach" />
-              <PlanList title={`${first} teaches ${swap.theyTeach.name}`} steps={swap.plan.theyTeach} done={confirmedBy(false)} tone="learn" />
-            </section>
-          )}
+          <div className="flex min-w-0 flex-col gap-5">
+            {swap.plan && (
+              <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
+                <PlanChecklist who="You" skill={swap.iTeach.name} steps={swap.plan.iTeach} done={confirmedBy(true)} />
+                <PlanChecklist who={name} skill={swap.theyTeach.name} steps={swap.plan.theyTeach} done={confirmedBy(false)} />
+              </div>
+            )}
+            <SessionTimeline swap={swap} />
+          </div>
         </div>
       )}
 

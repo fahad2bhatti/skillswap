@@ -1,9 +1,10 @@
-import { SearchX, UsersRound } from 'lucide-react'
+import { SearchX, UsersRound, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useMeQuery } from '@/api/authApi'
 import { useMatchesQuery } from '@/api/swapsApi'
+import type { Match } from '@/api/types'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
@@ -11,54 +12,108 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { MatchCard } from '@/features/discover/MatchCard'
 import { staggerList } from '@/lib/motion'
-import { cn } from '@/lib/utils'
 
-const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'mutual', label: 'Mutual' },
-  { id: 'uni', label: 'Same university' },
-] as const
-type Filter = (typeof FILTERS)[number]['id']
+type Kind = 'all' | 'mutual' | 'uni'
+const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
+
+function Select({ id, label, value, onChange, children }: { id: string; label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-11 min-w-0 rounded-[10px] border border-input bg-card px-3 pr-8 text-[15px] font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+      >
+        {children}
+      </select>
+    </div>
+  )
+}
+
+const matchesText = (m: Match, q: string) =>
+  [m.user.name, m.user.university ?? '', m.user.city ?? '', ...m.theyTeach.map((s) => s.name), ...m.iTeach.map((s) => s.name)]
+    .join(' ')
+    .toLowerCase()
+    .includes(q)
 
 export function DiscoverPage() {
   const { data: me } = useMeQuery()
   const { data: matches, isLoading, isError, error, refetch } = useMatchesQuery(undefined, { refetchOnMountOrArgChange: 30 })
-  const [filter, setFilter] = useState<Filter>('all')
+  const [params, setParams] = useSearchParams()
+  const q = (params.get('q') ?? '').trim().toLowerCase()
+  const [skill, setSkill] = useState('')
+  const [level, setLevel] = useState('')
+  const [kind, setKind] = useState<Kind>('all')
 
-  const shown = (matches ?? []).filter((m) =>
-    filter === 'mutual' ? m.mutual : filter === 'uni' ? Boolean(me?.university) && m.user.university === me?.university : true,
+  const all = matches ?? []
+  const skillOptions = [...new Set(all.flatMap((m) => m.theyTeach.map((s) => s.name)))].sort()
+  const shown = all.filter(
+    (m) =>
+      (!q || matchesText(m, q)) &&
+      (!skill || m.theyTeach.some((s) => s.name === skill)) &&
+      (!level || m.theyTeach.some((s) => s.level === level && (!skill || s.name === skill))) &&
+      (kind === 'all' || (kind === 'mutual' ? m.mutual : Boolean(me?.university) && m.user.university === me?.university)),
   )
+  const filtered = Boolean(q || skill || level || kind !== 'all')
+  const reset = () => {
+    setSkill('')
+    setLevel('')
+    setKind('all')
+    if (q) setParams({}, { replace: true })
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Discover" subtitle="People whose skills fit yours. Mutual matches come first." />
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Discover matches" subtitle="Developers whose skills complement yours. Fit shows overlap, not a guarantee." />
 
-      <div role="group" aria-label="Filter matches" className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
+      <div role="group" aria-label="Filter matches" className="flex flex-wrap items-center gap-2">
+        <Select id="f-skill" label="Skill they teach" value={skill} onChange={setSkill}>
+          <option value="">Any skill</option>
+          {skillOptions.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </Select>
+        <Select id="f-level" label="Their experience level" value={level} onChange={setLevel}>
+          <option value="">Any level</option>
+          {LEVELS.map((l) => (
+            <option key={l} value={l}>
+              {l.charAt(0).toUpperCase() + l.slice(1)}
+            </option>
+          ))}
+        </Select>
+        <Select id="f-kind" label="Match type" value={kind} onChange={(v) => setKind(v as Kind)}>
+          <option value="all">All matches</option>
+          <option value="mutual">Mutual only</option>
+          <option value="uni">Same university</option>
+        </Select>
+        {q && (
           <button
-            key={f.id}
             type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={cn(
-              'min-h-11 rounded-full px-4 text-sm font-semibold outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring',
-              filter === f.id ? 'bg-accent text-teach' : 'bg-secondary text-secondary-foreground hover:bg-[#DDE3EC]',
-            )}
+            onClick={() => setParams({}, { replace: true })}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-semibold text-teach outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {f.label}
+            “{params.get('q')}”
+            <X className="size-4" aria-hidden />
+            <span className="sr-only">Clear search</span>
           </button>
-        ))}
+        )}
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading matches">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-60 rounded-xl" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading matches">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <Skeleton key={i} className="h-72 rounded-xl" />
           ))}
         </div>
       ) : isError ? (
         <ErrorState error={error} onRetry={refetch} />
-      ) : matches?.length === 0 ? (
+      ) : all.length === 0 ? (
         <EmptyState
           icon={UsersRound}
           title="No matches yet"
@@ -72,24 +127,33 @@ export function DiscoverPage() {
       ) : shown.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title={filter === 'uni' && !me?.university ? 'Add your university first' : 'Nobody fits this filter'}
-          text={
-            filter === 'uni' && !me?.university
-              ? 'Your profile has no university, so we cannot match on it.'
-              : `${matches?.length} people match you overall.`
-          }
+          title={kind === 'uni' && !me?.university ? 'Add your university first' : 'Nobody fits these filters'}
+          text={kind === 'uni' && !me?.university ? 'Your profile has no university, so we cannot match on it.' : `${all.length} people match you overall.`}
           action={
-            <Button variant="outline" onClick={() => setFilter('all')}>
+            <Button variant="outline" onClick={reset}>
               Show all matches
             </Button>
           }
         />
       ) : (
-        <motion.ul key={filter} variants={staggerList} initial="hidden" animate="show" className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {shown.map((m) => (
-            <MatchCard key={m.user.id} match={m} />
-          ))}
-        </motion.ul>
+        <>
+          {filtered && (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              Showing {shown.length} of {all.length}
+            </p>
+          )}
+          <motion.ul
+            key={`${q}|${skill}|${level}|${kind}`}
+            variants={staggerList}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+          >
+            {shown.map((m) => (
+              <MatchCard key={m.user.id} match={m} />
+            ))}
+          </motion.ul>
+        </>
       )}
     </div>
   )
