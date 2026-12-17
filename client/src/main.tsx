@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
 import { Provider } from 'react-redux'
@@ -7,12 +7,29 @@ import { store } from '@/app/store'
 import App from './App'
 import './index.css'
 
+const desktop = window.matchMedia('(min-width: 1024px)') // same breakpoint as the sidebar (lg)
+const subscribe = (cb: () => void) => (desktop.addEventListener('change', cb), () => desktop.removeEventListener('change', cb))
+// Below lg the 68px tab bar sits at the bottom, so toasts float 12px above it.
+const ABOVE_TAB_BAR = { bottom: 80, left: 16, right: 16 }
+// Page headers end by 92px on desktop, so toasts start just below them.
+const BELOW_HEADER = { top: 104, right: 24 }
+
+/** Top-right on desktop, bottom-centre above the tab bar on mobile: never over page headings. */
+function Toasts() {
+  const isDesktop = useSyncExternalStore(subscribe, () => desktop.matches)
+  return isDesktop ? (
+    <Toaster position="top-right" offset={BELOW_HEADER} richColors closeButton />
+  ) : (
+    <Toaster position="bottom-center" offset={ABOVE_TAB_BAR} mobileOffset={ABOVE_TAB_BAR} richColors closeButton />
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
       <MotionConfig reducedMotion="user">
         <App />
-        <Toaster position="top-center" richColors closeButton />
+        <Toasts />
       </MotionConfig>
     </Provider>
   </StrictMode>,
