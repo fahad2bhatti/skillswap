@@ -142,12 +142,29 @@ Landing (tagline, Try Demo, Match → Sign → Learn) · Onboarding (GitHub impo
 
 ---
 
-## Frontend integration notes
+## Frontend (`client/`) — done and tested
 
-- `VITE_API_URL` (e.g. `http://localhost:4000/api`). Store the JWT, send `Authorization: Bearer`.
-- Use RTK Query with tags (`Me`, `Matches`, `Swaps`, `Swap`, `Dashboard`, `Ledger`) and invalidate after mutations.
-- Demo partners answer after ~2.5 s: refetch the swap after 3 s (or poll every 3 s while a swap waits on a bot).
-- Show `error` from responses in toasts as-is; they're written for users.
+```
+client/src/
+  main.tsx            Redux Provider, MotionConfig reducedMotion="user", Sonner toaster
+  App.tsx             all routes (public, RedirectIfAuthed, RequireAuth → onboarding / AppShell)
+  index.css           design tokens (Tailwind v4 @theme + :root), skeleton shimmer, reduced motion
+  api/                RTK Query: baseApi (401 → logout, errorMessage), auth, profile, dashboard, swaps, types
+  app/                store + typed hooks
+  components/         shared UI: AppShell, Sidebar, BottomNav, PageHeader, SkillPicker, SkillChip,
+                      ConfirmDialog, MatchRing, ProgressBar, CountUp, AnimatedCheck, Empty/Error/Skeleton states
+  components/ui/      shadcn button, input, label, skeleton (buttonVariants merges classes for Links)
+  features/           per-screen parts: auth (slice, guards), onboarding, dashboard, discover, profile, swaps
+  pages/              one file per route
+  lib/                cn, format (dates, plurals), levels, motion presets
+```
+
+- **Routes**: public `/`, `/login`, `/signup`, `/certificate/:id`. Protected `/onboarding/basic|teach|learn`, `/home`, `/discover`, `/people/:id`, `/request/:userId`, `/swaps` (`?tab=incoming|outgoing|active|completed`), `/swaps/:id`, `/swaps/:id/review`, `/profile`, `/profile/skills`, `/settings`.
+- **Auth**: JWT in Redux + `localStorage.ss_token`. Only the guards navigate after sign in/out: `RequireAuth` → `/login` without a token (or `logout(path)`'s target), → `/onboarding/basic` while the user has no skills; `RedirectIfAuthed` → `/home`.
+- **Data**: RTK Query tags `Me`, `Matches`, `Swaps`, `Swap`, `Dashboard`, `Ledger`, `User`; mutations invalidate them. API `error` text is shown in a toast as-is; forms show it in a `FormError` box.
+- **Demo bots**: the swap page polls every 3 s only while `waitingOnBot(swap)` (`features/swaps/waiting.ts`) is true, and stops when it waits on the user.
+- **Every screen** has a skeleton, an empty state and an error state with "Try again". Decline/cancel/regenerate ask in `ConfirmDialog` first.
+- **Browser checks** (puppeteer, outside the repo) covered auth, onboarding, dashboard, discover/request, the full swap lifecycle with a bot, review, certificate, profile, skills and settings, plus an a11y/responsive scan of every page at 375/768/1280 (names, labels, 44px targets, no horizontal scroll).
 
 ---
 
@@ -159,14 +176,20 @@ cp .env.example .env      # then set JWT_SECRET and GROQ_API_KEY
 npm install
 npm run seed              # wipes and fills the DB
 npm run dev               # http://localhost:4000/api/health
+
+cd ../client
+cp .env.example .env      # VITE_API_URL=http://localhost:4000/api
+npm install
+npm run dev               # http://localhost:5173
 ```
+If the client shows a blank page after dependencies change: stop it, `rm -rf node_modules/.vite`, `npm run dev`.
 
 ## Deploy
 - **Neon**: create DB, copy the connection string.
 - **Render** (Web Service, root `server`): build `npm install && npm run build`, start `npm start`, env: `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET`, `CLIENT_ORIGIN=<vercel url>`, `GROQ_API_KEY`, `NODE_ENV=production`. Seed once from the Render shell: `npm run seed:prod`.
-- **Vercel** (root `client`): env `VITE_API_URL=<render url>/api`, add a SPA rewrite to `index.html`.
+- **Vercel** (root `client`, framework Vite): env `VITE_API_URL=<render url>/api`. `client/vercel.json` already rewrites every path to `index.html`.
 
 ## Timeline
-- **Fri**: backend ✅ · frontend screens · wire auth + Try Demo · first deploy.
+- **Fri**: backend ✅ · all frontend screens ✅ · Groq key · first deploy.
 - **Sat**: matches, swaps, contract, sessions, ledger wired · deploy.
 - **Sun**: reviews, certificate, polish, unslop pass, README screenshots, 90-sec demo video · submit by 7 PM.
