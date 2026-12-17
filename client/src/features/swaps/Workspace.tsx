@@ -26,13 +26,13 @@ export function WorkspaceHeader({ swap }: { swap: SwapDetail }) {
   const { data: me } = useMeQuery()
   const name = partnerName(swap)
   return (
-    <section className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-5">
+    <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-3" aria-hidden>
         <Avatar name={me?.name ?? 'You'} className="size-12" />
         <ArrowLeftRight className="size-6 text-primary" />
         <Avatar name={name} className="size-12" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="order-3 flex min-w-0 basis-full flex-col sm:order-none sm:basis-0 sm:flex-1">
         <p className="font-bold">
           You and{' '}
           {swap.partner ? (
@@ -47,7 +47,9 @@ export function WorkspaceHeader({ swap }: { swap: SwapDetail }) {
           {swap.theyTeach.name} for {swap.iTeach.name} · {swap.sessionsEach} sessions each · started {format(new Date(swap.createdAt), 'd MMM')}
         </p>
       </div>
-      <StatusChip status={swap.status} />
+      <div className="order-2 ml-auto sm:order-none">
+        <StatusChip status={swap.status} />
+      </div>
     </section>
   )
 }
