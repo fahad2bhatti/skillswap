@@ -168,3 +168,14 @@
 @keyframes draw-line {
   to { stroke-dashoffset: 0; }
 }
+
+/* Certificate page: organic gold aura that slowly changes shape. */
+.liquid-morph-aura {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: aura-morph 14s ease-in-out infinite alternate;
+}
+@keyframes aura-morph {
+  0% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; transform: translateX(-50%) rotate(0deg) scale(1); }
+  50% { border-radius: 63% 37% 44% 56% / 55% 38% 62% 45%; transform: translateX(-50%) rotate(25deg) scale(1.06); }
+  100% { border-radius: 38% 62% 51% 49% / 47% 61% 39% 53%; transform: translateX(-50%) rotate(-15deg) scale(0.96); }
+}
