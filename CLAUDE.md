@@ -125,7 +125,8 @@ Visual reference: `~/skillswap-design-ref/skillswap-design/` (390px mobile frame
 - Ledger: green `#0B6B4D` (owed to you), red `#B42318` (you owe). Error box `#FDECEA`/`#912018`.
 - Spacing: 16px page padding, 12px gap between cards, 14px card padding. Top bar 56px, bottom tab bar 68px.
 - No purple gradients, gradient text, glows, emoji icons, AI images, invented stats, or "Oops! Something went wrong".
-- Icons: **Lucide** only. Avatars: initials on a `#172033` circle, no photos. Logo: simple ⇄ mark + "SkillSwap".
+- Icons: **Lucide** only. Avatars: the design's flat illustrated people (`components/Avatar.tsx`, colors hashed from the name), no photos. Logo: the design logo, `public/skillswap-logo.png` (full) and `public/skillswap-mark.png` (icon), via `components/Logo.tsx`.
+- Desktop shell follows the design: text-only sidebar (Dashboard, Discover, My Skills, Swap Requests, My Exchanges, Profile, Settings) with Profile strength at the bottom; top bar with search (→ `/discover?q=`), "N new" badge and my avatar. Phones: logo top bar + bottom tabs. Cards use `components/Card.tsx`.
 - Responsive, mobile-first: sidebar from 1024px (`lg`), bottom tab bar below it (no hamburger). Test 375 / 768 / 1280.
 - Visible focus rings, real `<button>`s, labels on inputs, `alt` on images, never `transition-all`.
 
