@@ -1,12 +1,11 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-export function Logo() {
-  return (
-    <span className="flex items-center gap-2 text-lg font-bold">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <ArrowLeftRight className="size-[18px]" aria-hidden />
-      </span>
-      SkillSwap
-    </span>
-  )
+type Props = { variant?: 'full' | 'mark'; className?: string }
+
+/** The SkillSwap logo from the design (public/skillswap-logo.png, public/skillswap-mark.png). */
+export function Logo({ variant = 'full', className }: Props) {
+  if (variant === 'mark') {
+    return <img src="/skillswap-mark.png" alt="SkillSwap" width={36} height={36} className={cn('size-9', className)} />
+  }
+  return <img src="/skillswap-logo.png" alt="SkillSwap" width={153} height={40} className={cn('h-10 w-auto', className)} />
 }
