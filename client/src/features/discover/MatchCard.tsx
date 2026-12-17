@@ -9,6 +9,8 @@ import { buttonVariants } from '@/components/ui/button'
 import { staggerItem } from '@/lib/motion'
 
 const ONE_WAY = 'One-way match'
+// "Perfect swap" is only for mutual matches that also score well.
+const PERFECT = 70
 
 export function MatchCard({ match }: { match: Match }) {
   const { user, score, mutual, theyTeach, iTeach, reasons, existingSwapId } = match
@@ -22,7 +24,13 @@ export function MatchCard({ match }: { match: Match }) {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="truncate text-base font-bold">{user.name}</h2>
           {place && <p className="truncate text-sm text-muted-foreground">{place}</p>}
-          {mutual ? <SkillChip tone="success" className="w-fit">Perfect swap</SkillChip> : <SkillChip tone="warn" className="w-fit">One-way</SkillChip>}
+          {!mutual ? (
+            <SkillChip tone="warn" className="w-fit">One-way</SkillChip>
+          ) : score >= PERFECT ? (
+            <SkillChip tone="success" className="w-fit">Perfect swap</SkillChip>
+          ) : (
+            <SkillChip tone="teach" className="w-fit">Mutual</SkillChip>
+          )}
         </div>
         <MatchRing value={score} label="Match" size={60} />
       </div>
