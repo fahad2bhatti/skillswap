@@ -10,7 +10,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="grid min-h-svh bg-card lg:grid-cols-2">
       <div className="flex flex-col px-6 py-10 lg:items-center lg:justify-center">
         <div className="flex w-full max-w-sm flex-col gap-6 lg:max-w-md">
-          <Link to="/" className="w-fit rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to="/" className="flex min-h-11 w-fit items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Logo />
           </Link>
           {children}

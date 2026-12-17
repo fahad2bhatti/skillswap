@@ -34,7 +34,7 @@ export function SwapCard({ swap }: { swap: SwapListItem }) {
       <div className="flex items-start gap-3">
         <Avatar name={name} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <Link to={`/swaps/${swap.id}`} className="truncate font-bold outline-none hover:text-teach focus-visible:underline">
+          <Link to={`/swaps/${swap.id}`} className="-my-3 truncate py-3 font-bold outline-none hover:text-teach focus-visible:underline">
             {name}
           </Link>
           <span className="text-sm text-muted-foreground">{ago(swap.createdAt)}</span>

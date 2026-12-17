@@ -27,7 +27,7 @@ export function CertificatePage() {
   return (
     <div className="min-h-dvh bg-background">
       <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4">
-        <Link to="/" aria-label="SkillSwap home" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to="/" aria-label="SkillSwap home" className="flex min-h-11 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Logo />
         </Link>
       </header>
