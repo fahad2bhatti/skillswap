@@ -29,7 +29,7 @@ export function MyProfilePage() {
           </Link>
         }
       />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <ProfileHeader user={user} />
           <section aria-labelledby="skills-title" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">

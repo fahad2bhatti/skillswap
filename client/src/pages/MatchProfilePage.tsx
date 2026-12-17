@@ -28,7 +28,7 @@ export function MatchProfilePage() {
   return (
     <div className="flex flex-col gap-4 pb-20 lg:pb-0">
       <PageHeader title="Profile" back="/discover" />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <ProfileHeader user={user} />
           <section aria-label="Skills" className="rounded-xl border border-border bg-card p-4">

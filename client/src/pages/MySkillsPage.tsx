@@ -33,7 +33,7 @@ export function MySkillsPage() {
     <div className="flex flex-col gap-4 pb-20 lg:pb-0">
       <PageHeader title="My skills" subtitle="Changes update your matches straight away." back="/profile" />
       <GithubImport initialUsername={me?.githubUsername ?? ''} teach={teach} onChange={setTeach} blocked={new Set(learn.map((l) => l.skillId))} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section aria-labelledby="teach-title" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
           <h2 id="teach-title" className="text-base font-bold text-teach">
             I can teach

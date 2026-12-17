@@ -91,7 +91,7 @@ function CompletedCard({ swap }: { swap: SwapDetail }) {
           {swap.myReview.comment && <p className="text-sm">{swap.myReview.comment}</p>}
         </div>
       )}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Link to={`/certificate/${swap.id}`} className={buttonVariants()}>
           <Award className="size-5" aria-hidden />
           View certificate
@@ -152,7 +152,7 @@ export function SwapPage() {
       {swap.status === 'accepted' && <ContractCard swap={swap} />}
 
       {(swap.status === 'active' || swap.status === 'completed') && (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-4">
             {swap.status === 'completed' && <CompletedCard swap={swap} />}
             <SessionsPanel swap={swap} />

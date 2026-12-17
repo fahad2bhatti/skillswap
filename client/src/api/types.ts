@@ -115,8 +115,16 @@ export interface Ledger {
   owedToYou: number
 }
 
+export interface WeekCount {
+  weekStart: string
+  taught: number
+  learned: number
+}
+
 export interface Dashboard {
   user: { id: string; name: string; isDemo: boolean }
+  /** Confirmed sessions per week, last 8 weeks, oldest first. */
+  weekly: WeekCount[]
   stats: UserStats
   ledger: Ledger
   activeSwaps: (SwapView & { progress: SwapProgress; waitingForMe: number })[]

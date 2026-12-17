@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { In } from "typeorm";
 import { z } from "zod";
-import { db } from "../data-source";
+import { AppDataSource, db } from "../data-source";
 import { asyncHandler, notFound, parse } from "../lib/http";
 import { requireAuth, userId } from "../middleware/auth";
 import { getLedger } from "../services/ledger";
@@ -49,8 +49,30 @@ dashboardRouter.get(
       });
     }
 
+    // Confirmed sessions per week (taught + learned) for the last 8 weeks, oldest first.
+    const weekRows: { week: string; taught: string; learned: string }[] = await AppDataSource.query(
+      `SELECT to_char(date_trunc('week', "confirmedAt" AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week,
+              COUNT(*) FILTER (WHERE "teacherId" = $1) AS taught,
+              COUNT(*) FILTER (WHERE "learnerId" = $1) AS learned
+         FROM sessions
+        WHERE status = 'confirmed' AND $1 IN ("teacherId", "learnerId")
+          AND "confirmedAt" AT TIME ZONE 'UTC' >= date_trunc('week', now() AT TIME ZONE 'UTC') - interval '7 weeks'
+        GROUP BY 1`,
+      [me],
+    );
+    const weekly = [];
+    const monday = new Date();
+    monday.setUTCHours(0, 0, 0, 0);
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    for (let i = 7; i >= 0; i--) {
+      const start = new Date(monday.getTime() - i * 7 * 86_400_000).toISOString().slice(0, 10);
+      const row = weekRows.find((r) => r.week === start);
+      weekly.push({ weekStart: start, taught: Number(row?.taught ?? 0), learned: Number(row?.learned ?? 0) });
+    }
+
     res.json({
       user: { id: user.id, name: user.name, isDemo: user.isDemo },
+      weekly,
       stats: await getUserStats(me),
       ledger: await getLedger(me),
       activeSwaps: activeViews,

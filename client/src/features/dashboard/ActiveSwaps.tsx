@@ -1,8 +1,7 @@
-import { ArrowLeftRight, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Dashboard } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
-import { EmptyState } from '@/components/EmptyState'
+import { Card } from '@/components/Card'
 import { ProgressBar } from '@/components/ProgressBar'
 import { SkillChip } from '@/components/SkillChip'
 import { buttonVariants } from '@/components/ui/button'
@@ -10,63 +9,45 @@ import { firstName } from '@/lib/format'
 
 type Swap = Dashboard['activeSwaps'][number]
 
-function statusChip(s: Swap) {
-  if (s.status === 'active') return <SkillChip tone="success">In progress</SkillChip>
-  if (!s.iSigned) return <SkillChip tone="warn">Sign the contract</SkillChip>
-  return <SkillChip tone="neutral">Waiting for {firstName(s.partner?.name ?? 'partner')}</SkillChip>
-}
-
+/** "Flutter for React": what they teach me, for what I teach them. */
 export function ActiveSwaps({ swaps }: { swaps: Swap[] }) {
   return (
-    <section aria-labelledby="active-title" className="flex flex-col gap-3">
-      <h2 id="active-title" className="text-base font-bold">
-        Active swaps
-      </h2>
+    <Card title="Active exchanges" titleId="active-title">
       {swaps.length === 0 ? (
-        <EmptyState
-          icon={ArrowLeftRight}
-          title="No active swaps yet"
-          text="Find someone who teaches what you want to learn and wants what you know."
-          action={
-            <Link to="/discover" className={buttonVariants()}>
-              Find a partner
-            </Link>
-          }
-        />
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-sm text-muted-foreground">No exchanges yet. Find someone who teaches what you want and wants what you know.</p>
+          <Link to="/discover" className={buttonVariants()}>
+            Find a partner
+          </Link>
+        </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-border border-t border-border">
           {swaps.map((s) => {
             const name = s.partner?.name ?? 'Former member'
             return (
               <li key={s.id}>
-                <Link
-                  to={`/swaps/${s.id}`}
-                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 outline-none transition-colors duration-150 hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
-                >
+                <Link to={`/swaps/${s.id}`} className="flex flex-col gap-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="flex items-center gap-3">
-                    <Avatar name={name} />
+                    <Avatar name={name} className="size-9" />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold">{name}</span>
                       <span className="truncate text-sm text-muted-foreground">
-                        You teach {s.iTeach.name} · they teach {s.theyTeach.name}
+                        {s.theyTeach.name} for {s.iTeach.name}
                       </span>
                     </div>
-                    <ChevronRight className="size-5 flex-none text-muted-foreground" aria-hidden />
+                    {s.status === 'accepted' ? (
+                      <SkillChip tone={s.iSigned ? 'neutral' : 'warn'}>{s.iSigned ? `Waiting for ${firstName(name)}` : 'Sign the contract'}</SkillChip>
+                    ) : (
+                      <span className="text-sm font-semibold tabular-nums">{s.progress.percent}%</span>
+                    )}
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    {statusChip(s)}
-                    <span className="text-sm font-semibold tabular-nums">{s.progress.percent}%</span>
-                  </div>
-                  <ProgressBar value={s.progress.percent} label={`Progress with ${name}`} />
-                  <p className="text-sm text-muted-foreground tabular-nums">
-                    You gave {s.progress.iGave}/{s.progress.sessionsEach} · they gave {s.progress.theyGave}/{s.progress.sessionsEach}
-                  </p>
+                  {s.status === 'active' && <ProgressBar value={s.progress.percent} label={`Progress with ${name}`} />}
                 </Link>
               </li>
             )
           })}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }

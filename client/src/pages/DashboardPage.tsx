@@ -1,15 +1,21 @@
-import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useDashboardQuery } from '@/api/dashboardApi'
 import { ErrorState } from '@/components/ErrorState'
-import { PageHeader } from '@/components/PageHeader'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { ActiveSwaps } from '@/features/dashboard/ActiveSwaps'
-import { Alerts, alertsFor } from '@/features/dashboard/Alerts'
+import { GoalProgress } from '@/features/dashboard/GoalProgress'
 import { LedgerCard } from '@/features/dashboard/LedgerCard'
-import { TrustCard } from '@/features/dashboard/TrustCard'
-import { plural } from '@/lib/format'
+import { NeedsYou } from '@/features/dashboard/NeedsYou'
+import { RecommendedMatches } from '@/features/dashboard/RecommendedMatches'
+import { WeeklyChart } from '@/features/dashboard/WeeklyChart'
+import { firstName, plural } from '@/lib/format'
+
+function subtitle(active: number, requests: number) {
+  const parts = [active === 0 ? 'No active exchanges yet' : `${plural(active, 'active exchange')}`]
+  if (requests > 0) parts.push(`${plural(requests, 'request')} waiting for you`)
+  return `${parts.join(' and ')}.`
+}
 
 export function DashboardPage() {
   const { data, isLoading, isError, error, refetch } = useDashboardQuery(undefined, { refetchOnMountOrArgChange: true })
@@ -17,36 +23,39 @@ export function DashboardPage() {
   if (isLoading) return <PageSkeleton />
   if (isError || !data) return <ErrorState error={error} onRetry={refetch} />
 
-  const running = data.activeSwaps.length
-  const hasAlerts = alertsFor(data).length > 0
-  return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Home"
-        subtitle={`${running === 0 ? 'No active swaps yet' : plural(running, 'active swap')}${data.incomingRequests > 0 ? `, ${plural(data.incomingRequests, 'request')} waiting` : ''}.`}
-        action={
-          <Link to="/discover" className={buttonVariants({ className: 'hidden lg:inline-flex' })}>
-            <Search className="size-5" aria-hidden />
-            Find a match
-          </Link>
-        }
-      />
+  const active = data.activeSwaps.filter((s) => s.status === 'active').length
 
-      {/* DOM order = mobile order (ledger, needs you, swaps, trust); desktop puts the last two in a side column. */}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="lg:col-start-1 lg:row-start-1">
-          <LedgerCard ledger={data.ledger} />
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-2xl leading-tight font-bold lg:text-[32px]">Welcome back, {firstName(data.user.name)}</h1>
+          <p className="text-muted-foreground lg:text-[17px]">{subtitle(active, data.incomingRequests)}</p>
         </div>
-        {hasAlerts && (
-          <div className="lg:col-start-2 lg:row-start-1">
-            <Alerts data={data} />
-          </div>
-        )}
-        <div className="lg:col-start-1 lg:row-start-2">
+        <Link to="/discover" className={buttonVariants({ size: 'lg', className: 'hidden flex-none sm:inline-flex' })}>
+          Find a match
+        </Link>
+      </header>
+
+      {/* Phones read top to bottom: what needs me, the ledger, progress, then the rest. */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-1">
+          <LedgerCard ledger={data.ledger} stats={data.stats} />
+        </div>
+        <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-1">
+          <GoalProgress data={data} />
+        </div>
+        <div className="order-5 lg:order-none lg:col-start-1 lg:row-start-2">
+          <WeeklyChart weeks={data.weekly} />
+        </div>
+        <div className="order-1 empty:hidden lg:order-none lg:col-start-2 lg:row-start-2">
+          <NeedsYou data={data} />
+        </div>
+        <div className="order-6 lg:order-none lg:col-start-1 lg:row-start-3">
+          <RecommendedMatches />
+        </div>
+        <div className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
           <ActiveSwaps swaps={data.activeSwaps} />
-        </div>
-        <div className={hasAlerts ? 'lg:col-start-2 lg:row-start-2' : 'lg:col-start-2 lg:row-start-1'}>
-          <TrustCard stats={data.stats} />
         </div>
       </div>
     </div>

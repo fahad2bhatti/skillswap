@@ -57,7 +57,7 @@ export function SwapsPage() {
 
       <div id="swap-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {isLoading ? (
-          <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading swaps">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading swaps">
             {[0, 1].map((i) => (
               <Skeleton key={i} className="h-52 rounded-xl" />
             ))}
@@ -76,7 +76,7 @@ export function SwapsPage() {
             }
           />
         ) : (
-          <ul className="grid items-start gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
             <AnimatePresence initial={false}>
               {list.map((s) => (
                 <SwapCard key={s.id} swap={s} />

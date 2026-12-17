@@ -65,7 +65,7 @@ export function CertificatePage() {
               <p className="text-xs text-muted-foreground">Every session was logged by the teacher and confirmed by the learner on SkillSwap.</p>
             </motion.article>
 
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button variant="outline" onClick={copy}>
                 <Copy className="size-5" aria-hidden />
                 Copy link

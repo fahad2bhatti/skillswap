@@ -51,7 +51,7 @@ export function DiscoverPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading matches">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading matches">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-60 rounded-xl" />
           ))}
@@ -85,7 +85,7 @@ export function DiscoverPage() {
           }
         />
       ) : (
-        <motion.ul key={filter} variants={staggerList} initial="hidden" animate="show" className="grid gap-3 md:grid-cols-2">
+        <motion.ul key={filter} variants={staggerList} initial="hidden" animate="show" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {shown.map((m) => (
             <MatchCard key={m.user.id} match={m} />
           ))}

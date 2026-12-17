@@ -50,7 +50,7 @@ export function ContractCard({ swap }: { swap: SwapDetail }) {
       </p>
 
       {plan && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <PlanList title={`You teach ${swap.iTeach.name}`} steps={plan.iTeach} tone="teach" />
           <PlanList title={`${first} teaches ${swap.theyTeach.name}`} steps={plan.theyTeach} tone="learn" />
         </div>

@@ -1,5 +1,6 @@
 import { Scale } from 'lucide-react'
-import type { Ledger, LedgerEntry } from '@/api/types'
+import { Link } from 'react-router-dom'
+import type { Ledger, LedgerEntry, UserStats } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
 import { CountUp } from '@/components/CountUp'
 import { firstName, sessions } from '@/lib/format'
@@ -12,7 +13,7 @@ function entryLine(e: LedgerEntry) {
 }
 
 /** Splitwise for skills: who owes whom, in confirmed sessions. */
-export function LedgerCard({ ledger }: { ledger: Ledger }) {
+export function LedgerCard({ ledger, stats }: { ledger: Ledger; stats?: UserStats }) {
   const { youOwe, owedToYou, entries } = ledger
   const headline =
     youOwe > 0
@@ -22,10 +23,10 @@ export function LedgerCard({ ledger }: { ledger: Ledger }) {
         : { text: 'Debt free', sub: 'Every session you received has been paid back.', tone: 'text-success' }
 
   return (
-    <section aria-labelledby="ledger-title" className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
+    <section aria-labelledby="ledger-title" className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-2">
         <Scale className="size-5 text-teach" aria-hidden />
-        <h2 id="ledger-title" className="text-base font-bold">
+        <h2 id="ledger-title" className="text-[17px] font-bold">
           Skill Ledger
         </h2>
       </div>
@@ -74,6 +75,20 @@ export function LedgerCard({ ledger }: { ledger: Ledger }) {
             )
           })}
         </ul>
+      )}
+
+      {stats && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-sm text-muted-foreground">
+          <span>
+            Trust score <strong className="text-foreground tabular-nums">{stats.trustScore}%</strong>
+          </span>
+          <span>
+            Reputation <strong className="text-foreground tabular-nums">{stats.reputation}</strong>
+          </span>
+          <Link to="/profile" className="ml-auto font-semibold text-teach underline-offset-4 hover:underline">
+            Your profile
+          </Link>
+        </p>
       )}
     </section>
   )
