@@ -188,3 +188,47 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+
+/* "Download PDF" prints only the certificate paper, on one A4 landscape page. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  html,
+  body {
+    margin: 0 !important;
+    background: #fff !important;
+  }
+  .no-print,
+  body > canvas,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  .certificate-page {
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+  .certificate-page main {
+    padding: 0 !important;
+    gap: 0 !important;
+    max-width: none !important;
+  }
+  .certificate-page main > div {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .certificate-fit {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .certificate-scale {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .certificate-paper,
+  .certificate-paper * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
