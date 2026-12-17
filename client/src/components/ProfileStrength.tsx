@@ -31,7 +31,7 @@ export function ProfileStrength() {
       </h2>
       <ProgressBar value={percent} label="Profile strength" />
       {next ? (
-        <Link to={next.to} className="text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:underline">
+        <Link to={next.to} className="flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:underline">
           {next.label} to reach {Math.round((100 * (TOTAL - todo.length + 1)) / TOTAL)}%
         </Link>
       ) : (

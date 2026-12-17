@@ -16,7 +16,7 @@ export function RecommendedMatches() {
       title="Recommended matches"
       titleId="recommended-title"
       action={
-        <Link to="/discover" className="text-sm font-semibold text-teach underline-offset-4 outline-none hover:underline focus-visible:underline">
+        <Link to="/discover" className="-my-3 inline-flex min-h-11 items-center text-sm font-semibold text-teach underline-offset-4 outline-none hover:underline focus-visible:underline">
           See all
         </Link>
       }

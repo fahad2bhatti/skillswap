@@ -18,12 +18,15 @@ function NewBadge() {
   const count = useNewCount()
   if (count === 0) return null
   return (
+    // 44px tall hit area around the 36px pill from the design.
     <Link
       to="/home"
-      className="inline-flex min-h-9 items-center rounded-full bg-warn-bg px-3 text-sm font-semibold text-warn outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-11 items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={`${count} new things need you`}
     >
-      {count} new
+      <span className="inline-flex min-h-9 items-center rounded-full bg-warn-bg px-3 text-sm font-semibold text-warn">
+        {count} new
+      </span>
     </Link>
   )
 }
@@ -31,7 +34,11 @@ function NewBadge() {
 function MeAvatar() {
   const { data: me } = useMeQuery()
   return (
-    <Link to="/profile" aria-label="Your profile" className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+    <Link
+      to="/profile"
+      aria-label="Your profile"
+      className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <Avatar name={me?.name ?? 'You'} className="size-10" />
     </Link>
   )

@@ -85,7 +85,7 @@ export function LedgerCard({ ledger, stats }: { ledger: Ledger; stats?: UserStat
           <span>
             Reputation <strong className="text-foreground tabular-nums">{stats.reputation}</strong>
           </span>
-          <Link to="/profile" className="ml-auto font-semibold text-teach underline-offset-4 hover:underline">
+          <Link to="/profile" className="-my-3 ml-auto inline-flex min-h-11 items-center font-semibold text-teach underline-offset-4 outline-none hover:underline focus-visible:underline">
             Your profile
           </Link>
         </p>
