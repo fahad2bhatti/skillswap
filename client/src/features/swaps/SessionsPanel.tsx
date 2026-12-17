@@ -89,6 +89,7 @@ export function SessionsPanel({ swap }: { swap: SwapDetail }) {
               key={mine.length}
               swapId={swap.id}
               number={mine.length + 1}
+              skill={swap.iTeach.name}
               suggestedTopic={swap.plan?.iTeach[mine.length]?.title ?? ''}
               partnerFirst={first}
             />

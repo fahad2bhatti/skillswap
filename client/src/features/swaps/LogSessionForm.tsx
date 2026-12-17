@@ -16,10 +16,10 @@ const schema = z.object({
 })
 type Values = z.infer<typeof schema>
 
-type Props = { swapId: string; number: number; suggestedTopic: string; partnerFirst: string }
+type Props = { swapId: string; number: number; skill: string; suggestedTopic: string; partnerFirst: string }
 
 /** The teacher logs a session they taught; the learner then confirms it. */
-export function LogSessionForm({ swapId, number, suggestedTopic, partnerFirst }: Props) {
+export function LogSessionForm({ swapId, number, skill, suggestedTopic, partnerFirst }: Props) {
   const [logSession, { isLoading }] = useLogSessionMutation()
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -37,7 +37,9 @@ export function LogSessionForm({ swapId, number, suggestedTopic, partnerFirst }:
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 border-b border-border pb-4">
-      <h3 className="font-bold">Log session {number} you taught</h3>
+      <h3 className="font-bold">
+        Log your session {number} · {skill}
+      </h3>
       <Field id="topic" label="Topic" error={errors.topic?.message} {...register('topic')} />
       <Field id="date" label="Date" type="date" error={errors.date?.message} {...register('date')} />
       <div className="flex flex-col gap-1.5">
