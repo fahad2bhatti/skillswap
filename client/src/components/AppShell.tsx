@@ -1,5 +1,7 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { BottomNav } from './BottomNav'
+import { PageSkeleton } from './PageSkeleton'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 
@@ -10,7 +12,9 @@ export function AppShell() {
       <div className="lg:pl-60">
         <TopBar />
         <main className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-[calc(68px+24px)] lg:px-8 lg:pt-8 lg:pb-12">
-          <Outlet />
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <BottomNav />

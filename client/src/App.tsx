@@ -4,10 +4,10 @@ import { PageSkeleton } from '@/components/PageSkeleton'
 import { AppShell } from '@/components/AppShell'
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards'
 import { OnboardingLayout } from '@/features/onboarding/OnboardingLayout'
-import { LandingPage } from '@/pages/LandingPage'
-import { LoginPage } from '@/pages/LoginPage'
 
-// Landing and sign-in load with the first bundle; every other page loads on demand.
+// Every page loads on demand, so the first download stays small (zod and forms live in page chunks).
+const LandingPage = lazy(() => import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })))
+const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const CertificatePage = lazy(() => import('@/pages/CertificatePage').then((m) => ({ default: m.CertificatePage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const DiscoverPage = lazy(() => import('@/pages/DiscoverPage').then((m) => ({ default: m.DiscoverPage })))

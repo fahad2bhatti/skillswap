@@ -1,9 +1,12 @@
-import { motion } from 'motion/react'
+import type { CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 
 type Props = { value: number; label: string; className?: string; tone?: 'primary' | 'learn' }
 
-/** 0–100. Animates with a transform, not width. */
+/**
+ * 0–100. Fills from 0 on first paint (@starting-style) and eases to new values with a CSS
+ * transition on `scale`, so the shell needs no animation library. Reduced motion is handled in index.css.
+ */
 export function ProgressBar({ value, label, className, tone = 'primary' }: Props) {
   const v = Math.max(0, Math.min(100, value))
   return (
@@ -15,11 +18,12 @@ export function ProgressBar({ value, label, className, tone = 'primary' }: Props
       aria-valuenow={v}
       className={cn('h-2 w-full overflow-hidden rounded-full bg-border', className)}
     >
-      <motion.div
-        className={cn('h-full origin-left rounded-full', tone === 'learn' ? 'bg-learn' : 'bg-primary')}
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: v / 100 }}
-        transition={{ duration: 0.3, ease: 'easeOut' }}
+      <div
+        style={{ '--fill': v / 100 } as CSSProperties}
+        className={cn(
+          'h-full origin-left rounded-full transition-[scale] duration-300 ease-out [scale:var(--fill)_1] starting:[scale:0_1]',
+          tone === 'learn' ? 'bg-learn' : 'bg-primary',
+        )}
       />
     </div>
   )
