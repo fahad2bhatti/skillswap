@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import type { Match } from '@/api/types'
@@ -39,7 +40,7 @@ export function MatchCard({ match }: { match: Match }) {
         <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
           {shownReasons.map((r) => (
             <li key={r} className="flex gap-2">
-              <span aria-hidden className="mt-2 size-1.5 flex-none rounded-full bg-primary" />
+              <Check className="mt-0.5 size-4 flex-none text-primary" aria-hidden />
               {r}
             </li>
           ))}
