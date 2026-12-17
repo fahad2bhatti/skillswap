@@ -21,7 +21,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-8 border-r border-border bg-card px-4 py-5 lg:flex">
+    <aside className="sticky top-0 z-40 hidden h-dvh w-60 flex-none flex-col gap-8 overflow-y-auto border-r border-border bg-card px-4 py-5 lg:flex">
       <Link to="/home" className="flex min-h-11 w-fit items-center rounded-lg px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Logo />
       </Link>
