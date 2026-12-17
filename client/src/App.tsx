@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards'
 import { OnboardingLayout } from '@/features/onboarding/OnboardingLayout'
+import { DashboardPage } from '@/pages/DashboardPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { Placeholder } from '@/pages/Placeholder'
@@ -28,7 +29,7 @@ export default function App() {
             <Route path="/onboarding/learn" element={<SetupLearnPage />} />
           </Route>
           <Route element={<AppShell />}>
-            <Route path="/home" element={<Placeholder title="Home" />} />
+            <Route path="/home" element={<DashboardPage />} />
             <Route path="/discover" element={<Placeholder title="Discover" />} />
             <Route path="/people/:id" element={<Placeholder title="Match profile" />} />
             <Route path="/request/:userId" element={<Placeholder title="Request a swap" />} />
