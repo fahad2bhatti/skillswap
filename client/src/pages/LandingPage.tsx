@@ -1,9 +1,16 @@
-import { BookOpenCheck, FileSignature, Users } from 'lucide-react'
+import { ArrowLeftRight, BookOpenCheck, FileSignature, Scale, Users } from 'lucide-react'
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useRef, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Avatar } from '@/components/Avatar'
 import { Logo } from '@/components/Logo'
-import { SwapPreview } from '@/components/SwapPreview'
+import { Magnetic } from '@/components/Magnetic'
+import { ProgressBar } from '@/components/ProgressBar'
+import { Splash } from '@/components/Splash'
+import { SwapKnot } from '@/components/SwapKnot'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useTryDemo } from '@/features/auth/useAuth'
+import { burstFrom } from '@/lib/sparks'
 
 const STEPS = [
   { icon: Users, title: 'Match', text: 'Find someone who teaches what you want and wants what you teach.' },
@@ -13,10 +20,32 @@ const STEPS = [
 
 export function LandingPage() {
   const { start, isLoading } = useTryDemo()
+  const pointer = useRef({ x: 0, y: 0 })
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const sx = useSpring(px, { stiffness: 120, damping: 20 })
+  const sy = useSpring(py, { stiffness: 120, damping: 20 })
+  // 3D tilt of the hero panel and two depths of parallax for the floating cards.
+  const rotateY = useTransform(sx, [-1, 1], [-7, 7])
+  const rotateX = useTransform(sy, [-1, 1], [6, -6])
+  const nearX = useTransform(sx, [-1, 1], [-18, 18])
+  const nearY = useTransform(sy, [-1, 1], [-12, 12])
+  const farX = useTransform(sx, [-1, 1], [10, -10])
+  const farY = useTransform(sy, [-1, 1], [8, -8])
+
+  const track = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const x = (e.clientX / window.innerWidth) * 2 - 1
+    const y = (e.clientY / window.innerHeight) * 2 - 1
+    pointer.current = { x, y }
+    px.set(x)
+    py.set(y)
+  }
 
   return (
-    <div className="min-h-svh bg-card">
-      <div className="mx-auto flex min-h-svh max-w-5xl flex-col gap-10 px-6 py-8 lg:py-12">
+    <div className="min-h-svh overflow-x-clip bg-card" onPointerMove={track}>
+      <Splash />
+      <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-10 px-6 py-8 lg:py-10">
         <header className="flex items-center justify-between gap-4">
           <Logo className="h-11" />
           <Link to="/login" className={buttonVariants({ variant: 'outline', className: 'hidden sm:inline-flex' })}>
@@ -24,52 +53,132 @@ export function LandingPage() {
           </Link>
         </header>
 
-        <main className="grid flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className="order-last flex justify-center rounded-2xl bg-[#E8F3F6] p-4 sm:p-8">
-            <SwapPreview />
-          </div>
+        <main className="grid flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
+          <motion.div
+            className="flex flex-col gap-7"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: 'easeOut', delay: 0.15 }}
+          >
+            <p className="w-fit rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-teach">Peer-to-peer skill exchange for developers</p>
+            <h1 className="text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Trade skills.
+              <br />
+              Build{' '}
+              <span className="relative inline-block">
+                together.
+                <svg viewBox="0 0 300 20" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full" aria-hidden>
+                  <path
+                    className="hand-drawn-path"
+                    pathLength={1}
+                    d="M4 14 C 60 4, 120 18, 180 9 S 270 6, 296 12"
+                    fill="none"
+                    stroke="url(#underline)"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                  />
+                  <defs>
+                    <linearGradient id="underline" x1="0" x2="1">
+                      <stop offset="0" stopColor="#22C3E6" />
+                      <stop offset="0.55" stopColor="#7046D8" />
+                      <stop offset="1" stopColor="#FF7A6B" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </span>
+            </h1>
+            <p className="max-w-xl text-lg text-muted-foreground">
+              Your skills are your currency. Teach what you know, learn what you need, and the Skill Ledger makes sure nobody walks away owing.
+            </p>
 
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-3">
-              <h1 className="text-3xl leading-tight font-bold lg:text-5xl">Trade skills. Build together.</h1>
-              <p className="text-muted-foreground">
-                Your skills are your currency: teach one, learn another. Match with people who want what you know and know what you want.
-                Every session is tracked, so nobody walks away owing.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <Button size="lg" onClick={start} disabled={isLoading}>
-                {isLoading ? 'Preparing your demo…' : 'Try Demo'}
-              </Button>
-              <Link to="/signup" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Magnetic className="sm:w-auto">
+                <Button
+                  size="lg"
+                  className="btn-shimmer sm:w-auto sm:px-8"
+                  disabled={isLoading}
+                  onClick={(e) => {
+                    burstFrom(e.currentTarget)
+                    start()
+                  }}
+                >
+                  {isLoading ? 'Preparing your demo…' : 'Try Demo'}
+                </Button>
+              </Magnetic>
+              <Link to="/signup" className={buttonVariants({ variant: 'outline', size: 'lg', className: 'sm:w-auto sm:px-8' })}>
                 Create free profile
               </Link>
-              <p className="text-center text-sm text-muted-foreground">
-                Already a member?{' '}
-                <Link to="/login" className="font-semibold text-teach underline-offset-4 hover:underline focus-visible:underline">
-                  Sign in
-                </Link>
-              </p>
             </div>
+            <p className="text-sm text-muted-foreground">
+              No sign-up needed for the demo. Already a member?{' '}
+              <Link to="/login" className="font-semibold text-teach underline-offset-4 hover:underline focus-visible:underline">
+                Sign in
+              </Link>
+            </p>
+          </motion.div>
 
-            <ol className="flex flex-col gap-3">
-              {STEPS.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className="flex items-start gap-3 rounded-xl border border-border p-3.5">
-                  <span className="flex size-9 flex-none items-center justify-center rounded-lg bg-teach-bg text-teach">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="font-semibold">
-                      {i + 1}. {title}
-                    </span>
-                    <span className="text-sm text-muted-foreground">{text}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
+          <div className="[perspective:1200px]">
+            <motion.div
+              className="relative h-[380px] overflow-hidden rounded-[28px] border border-border bg-[radial-gradient(120%_90%_at_30%_20%,#E8F6FA_0%,#EEE9FB_55%,#FDF0EC_100%)] sm:h-[460px] lg:h-[540px]"
+              style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: 'easeOut', delay: 0.25 }}
+            >
+              <SwapKnot pointerRef={pointer} className="absolute inset-0" />
+
+              <motion.div
+                style={{ x: nearX, y: nearY }}
+                className="absolute top-5 left-5 flex items-center gap-3 rounded-2xl border border-border bg-card/90 p-3 shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:top-8 sm:left-8"
+                aria-hidden
+              >
+                <Avatar name="Sara Ahmed" className="size-10" />
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-semibold">Sara A.</span>
+                  <span className="w-fit rounded-full bg-teach-bg px-2 py-0.5 text-xs font-semibold text-teach">Teaches Flutter</span>
+                </div>
+                <ArrowLeftRight className="mx-1 size-5 text-primary" />
+                <Avatar name="Hamza Khan" className="size-10" />
+              </motion.div>
+
+              <motion.div
+                style={{ x: farX, y: farY }}
+                className="absolute right-5 bottom-5 hidden w-[min(300px,calc(100%-40px))] sm:flex flex-col gap-3 rounded-2xl border border-border bg-card/90 p-4 shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:right-8 sm:bottom-8"
+                aria-hidden
+              >
+                <div className="flex items-center gap-2">
+                  <Scale className="size-4 text-teach" />
+                  <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Skill Ledger</span>
+                </div>
+                <span className="font-bold text-destructive">You owe Sara 1 session</span>
+                <ProgressBar value={63} label="Exchange progress" />
+                <span className="text-xs text-muted-foreground">5 of 8 sessions confirmed by both</span>
+              </motion.div>
+            </motion.div>
           </div>
         </main>
+
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {STEPS.map(({ icon: Icon, title, text }, i) => (
+            <motion.li
+              key={title}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: 'easeOut', delay: 0.45 + i * 0.08 }}
+              className="lift flex items-start gap-3 rounded-xl border border-border bg-card p-4"
+            >
+              <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-teach-bg text-teach">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="flex flex-col">
+                <span className="font-semibold">
+                  {i + 1}. {title}
+                </span>
+                <span className="text-sm text-muted-foreground">{text}</span>
+              </span>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </div>
   )
