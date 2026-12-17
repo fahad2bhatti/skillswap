@@ -40,7 +40,7 @@ export function Splash() {
   const ease = [0.76, 0, 0.24, 1] as const
 
   return (
-    <div className="fixed inset-0 z-[100]" onClick={() => setOpen(true)} aria-hidden>
+    <div className="fixed inset-0 z-[100]">
       <motion.div
         className="absolute inset-x-0 top-0 h-1/2 bg-[#0B2F3A]"
         animate={open ? { y: '-100%' } : { y: 0 }}
@@ -48,10 +48,14 @@ export function Splash() {
         onAnimationComplete={() => open && setShow(false)}
       />
       <motion.div className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0B2F3A]" animate={open ? { y: '100%' } : { y: 0 }} transition={{ duration: 0.7, ease }} />
+      {!open && (
+        <button type="button" onClick={() => setOpen(true)} className="absolute inset-0 z-10 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset" aria-label="Skip intro" autoFocus />
+      )}
       <AnimatePresence>
         {!open && (
           <motion.div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-6"
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6"
+            aria-hidden
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.25 }}
           >
