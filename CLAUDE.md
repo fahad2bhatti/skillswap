@@ -116,12 +116,17 @@ Self-request · duplicate open swap with the same person · requesting a skill t
 
 ## Design rules (unslop)
 
-- Text `#0F172A`, body 15–16 px, contrast ≥ 4.5:1. Font **Geist** (or IBM Plex Sans).
-- Buttons near-black `#111827`; one accent, saffron `#B45309`. Ledger: green `#15803D` (owed to you), red `#B91C1C` (you owe). Background `#F8FAFC`, white cards.
-- **1px borders `#E2E8F0` instead of heavy shadows.** No card inside a card.
+Visual reference: `~/skillswap-design-ref/skillswap-design/` (390px mobile frames). Reference only, never copied into the repo. Tokens live in `client/src/index.css`.
+
+- Font **Inter**. Text `#172033`, muted text `#4A576B`, body 15 px, contrast ≥ 4.5:1.
+- Primary `#0E7490` (buttons, active, rings); primary dark `#0B5F75` (active tab text). Secondary button: white, border `#CBD3DF`. Danger button: white, text `#B42318`, border `#F0C5C0`.
+- Background `#F4F7FA`, white cards, **1px borders `#E3E8EF` instead of shadows**, card radius **12px**, buttons/inputs radius 10px, min height 48px. No card inside a card.
+- Chips (pill, 12px, semibold): teach `#E3F3F7`/`#0B5F75` · learn `#EEE9FB`/`#5333B8` · neutral `#EBEFF5`/`#33405A` · warning `#FDF0DC`/`#8A4B06` · success `#DDF3EA`/`#0B6B4D`.
+- Ledger: green `#0B6B4D` (owed to you), red `#B42318` (you owe). Error box `#FDECEA`/`#912018`.
+- Spacing: 16px page padding, 12px gap between cards, 14px card padding. Top bar 56px, bottom tab bar 68px.
 - No purple gradients, gradient text, glows, emoji icons, AI images, invented stats, or "Oops! Something went wrong".
 - Icons: **Lucide** only. Avatars: initials. Logo: simple ⇄ mark + "SkillSwap".
-- Responsive, mobile-first: sidebar on desktop, bottom tab bar on mobile (no hamburger). Test 375 / 768 / 1280.
+- Responsive, mobile-first: sidebar from 1024px (`lg`), bottom tab bar below it (no hamburger). Test 375 / 768 / 1280.
 - Visible focus rings, real `<button>`s, labels on inputs, `alt` on images, never `transition-all`.
 
 ### Motion (only these, 150–300 ms, respect `prefers-reduced-motion`)
