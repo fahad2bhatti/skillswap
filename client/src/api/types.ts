@@ -40,3 +40,27 @@ export interface AuthResponse {
 export interface ApiError {
   error: string
 }
+
+export interface Skill {
+  id: number
+  name: string
+  category: string
+}
+
+export interface SkillPick {
+  skillId: number
+  level: SkillLevel
+}
+
+export interface GithubImport {
+  repos: number
+  suggestions: { skillId: number; name: string; repos: number; level: SkillLevel }[]
+}
+
+export interface ProfileInput {
+  name?: string
+  bio?: string
+  university?: string
+  city?: string
+  githubUsername?: string | null
+}

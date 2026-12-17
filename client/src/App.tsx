@@ -1,9 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards'
+import { OnboardingLayout } from '@/features/onboarding/OnboardingLayout'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { Placeholder } from '@/pages/Placeholder'
+import { SetupBasicPage } from '@/pages/onboarding/SetupBasicPage'
+import { SetupLearnPage } from '@/pages/onboarding/SetupLearnPage'
+import { SetupTeachPage } from '@/pages/onboarding/SetupTeachPage'
 import { SignupPage } from '@/pages/SignupPage'
 
 export default function App() {
@@ -18,9 +22,11 @@ export default function App() {
         <Route path="/certificate/:id" element={<Placeholder title="Certificate" />} />
 
         <Route element={<RequireAuth />}>
-          <Route path="/onboarding/basic" element={<Placeholder title="Setup: basics" />} />
-          <Route path="/onboarding/teach" element={<Placeholder title="Setup: can teach" />} />
-          <Route path="/onboarding/learn" element={<Placeholder title="Setup: want to learn" />} />
+          <Route element={<OnboardingLayout />}>
+            <Route path="/onboarding/basic" element={<SetupBasicPage />} />
+            <Route path="/onboarding/teach" element={<SetupTeachPage />} />
+            <Route path="/onboarding/learn" element={<SetupLearnPage />} />
+          </Route>
           <Route element={<AppShell />}>
             <Route path="/home" element={<Placeholder title="Home" />} />
             <Route path="/discover" element={<Placeholder title="Discover" />} />
