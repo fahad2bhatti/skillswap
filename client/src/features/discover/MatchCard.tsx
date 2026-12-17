@@ -28,7 +28,7 @@ export function MatchCard({ match }: { match: Match }) {
   const level = theyTeach[0]?.level
 
   return (
-    <motion.li variants={staggerItem} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+    <motion.li variants={staggerItem} className="lift flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
       <div className="flex items-start gap-3">
         <Avatar name={user.name} className="size-12" />
         <div className="flex min-w-0 flex-1 flex-col">

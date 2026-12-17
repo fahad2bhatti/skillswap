@@ -1,5 +1,5 @@
 import { CircleSlash, Hourglass, Video } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useSwapQuery } from '@/api/swapsApi'
 import type { SwapDetail } from '@/api/types'
@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ContractCard } from '@/features/swaps/ContractCard'
+import { burst, GOLD } from '@/lib/sparks'
 import { useSwapAction } from '@/features/swaps/useSwapAction'
 import { waitingOnBot } from '@/features/swaps/waiting'
 import { NextStepCard, OverallProgress, PlanChecklist, SessionTimeline, WorkspaceHeader } from '@/features/swaps/Workspace'
@@ -40,7 +41,7 @@ function PendingCard({ swap }: { swap: SwapDetail }) {
       </p>
       <div className="grid grid-cols-2 gap-2">
         {incoming ? (
-          <Button onClick={() => act(swap.id, 'accept', 'Accepted. Read the plan and sign it.')} disabled={busy}>
+          <Button onClick={(e) => act(swap.id, 'accept', 'Accepted. Read the plan and sign it.', e.currentTarget)} disabled={busy}>
             {pendingAction === 'accept' ? 'Writing the plan…' : 'Accept'}
           </Button>
         ) : (
@@ -76,6 +77,21 @@ export function SwapPage() {
   // Poll every 3 s only while a demo partner still has to act; stop as soon as nothing waits on them.
   const shouldPoll = swap ? waitingOnBot(swap) : false
   if ((shouldPoll ? 3000 : 0) !== poll) setPoll(shouldPoll ? 3000 : 0)
+
+  // Celebrate the moment a swap turns active or completed while this page is open.
+  const lastStatus = useRef(swap?.status)
+  useEffect(() => {
+    const before = lastStatus.current
+    lastStatus.current = swap?.status
+    if (!before || !swap || before === swap.status) return
+    const cx = window.innerWidth / 2
+    if (swap.status === 'completed') {
+      burst(cx - 160, window.innerHeight * 0.45, { count: 90, colors: GOLD, power: 12 })
+      burst(cx + 160, window.innerHeight * 0.45, { count: 90, power: 12 })
+    } else if (swap.status === 'active') {
+      burst(cx, window.innerHeight * 0.35, { count: 70, power: 11 })
+    }
+  }, [swap])
 
   if (isLoading) return <PageSkeleton />
   if (isError || !swap) return <ErrorState error={error} onRetry={refetch} />

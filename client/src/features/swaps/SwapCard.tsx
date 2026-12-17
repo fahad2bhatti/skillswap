@@ -20,8 +20,8 @@ export function SwapCard({ swap }: { swap: SwapListItem }) {
   const incomingPending = swap.status === 'pending' && swap.direction === 'incoming'
   const outgoingPending = swap.status === 'pending' && swap.direction === 'outgoing'
 
-  const accept = async () => {
-    if (await act(swap.id, 'accept', `Accepted. Your contract with ${first} is ready to sign.`)) navigate(`/swaps/${swap.id}`)
+  const accept = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (await act(swap.id, 'accept', `Accepted. Your contract with ${first} is ready to sign.`, e.currentTarget)) navigate(`/swaps/${swap.id}`)
   }
   const close = async () => {
     const action = confirm!
@@ -30,7 +30,7 @@ export function SwapCard({ swap }: { swap: SwapListItem }) {
   }
 
   return (
-    <motion.li layout transition={{ duration: 0.2, ease: 'easeOut' }} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+    <motion.li layout transition={{ duration: 0.2, ease: 'easeOut' }} className="lift flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
         <Avatar name={name} />
         <div className="flex min-w-0 flex-1 flex-col">

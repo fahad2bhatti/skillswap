@@ -66,7 +66,7 @@ export function ContractCard({ swap }: { swap: SwapDetail }) {
           {swap.partner?.isBot ? `Waiting for ${first} to sign. Demo partners sign within a few seconds.` : `Waiting for ${first} to sign.`}
         </p>
       ) : (
-        <Button size="lg" onClick={() => act(swap.id, 'sign', 'Signed. The swap starts when both of you have signed.')} disabled={busy}>
+        <Button size="lg" onClick={(e) => act(swap.id, 'sign', 'Signed. The swap starts when both of you have signed.', e.currentTarget)} disabled={busy}>
           {pendingAction === 'sign' ? 'Signing…' : `Sign: I'll teach ${swap.sessionsEach} sessions of ${swap.iTeach.name}`}
         </Button>
       )}

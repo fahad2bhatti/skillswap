@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftRight, Minus, Plus, UserX } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -18,6 +18,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { SkillChoice } from '@/features/discover/SkillChoice'
 import { firstName } from '@/lib/format'
+import { burst } from '@/lib/sparks'
 
 // Same limits as the server's request schema.
 const schema = z.object({
@@ -36,6 +37,7 @@ export function RequestComposerPage() {
   const { data: user, isLoading, isError, error, refetch } = useUserQuery(userId)
   const { data: matches, isLoading: matchesLoading } = useMatchesQuery()
   const [createSwap, { isLoading: sending }] = useCreateSwapMutation()
+  const submitRef = useRef<HTMLButtonElement>(null)
   const match = matches?.find((m) => m.user.id === userId)
 
   const myTeach = (me?.skills ?? []).filter((s) => s.type === 'teach')
@@ -76,9 +78,11 @@ export function RequestComposerPage() {
   const sessionsEach = watch('sessionsEach')
 
   const onSubmit = handleSubmit(async (values) => {
+    const r = submitRef.current?.getBoundingClientRect()
     try {
       const swap = await createSwap({ receiverId: user.id, ...values }).unwrap()
       toast.success(`Request sent to ${first}.`)
+      if (r) burst(r.left + r.width / 2, r.top + r.height / 2, { count: 36 })
       navigate(`/swaps/${swap.id}`, { replace: true })
     } catch (err) {
       toast.error(errorMessage(err))
@@ -192,7 +196,7 @@ export function RequestComposerPage() {
           : `${first} must accept first. Nothing starts until you both sign the plan.`}
       </p>
 
-      <Button type="submit" size="lg" disabled={sending}>
+      <Button ref={submitRef} type="submit" size="lg" disabled={sending}>
         {sending ? 'Sending…' : 'Send request'}
       </Button>
     </form>

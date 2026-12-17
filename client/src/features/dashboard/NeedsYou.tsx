@@ -36,7 +36,7 @@ export function NeedsYou({ data }: { data: Dashboard }) {
             </span>
           </Link>
           <div className="flex gap-2">
-            <Button onClick={() => act(request.id, 'accept', 'Accepted. Read the plan and sign it.')} disabled={busy}>
+            <Button onClick={(e) => act(request.id, 'accept', 'Accepted. Read the plan and sign it.', e.currentTarget)} disabled={busy}>
               {pendingAction === 'accept' ? 'Writing the plan…' : 'Accept'}
             </Button>
             <Button variant="outline" onClick={() => setDeclining(true)} disabled={busy}>

@@ -1,5 +1,5 @@
 import { Check, Star } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { errorMessage } from '@/api/baseApi'
@@ -10,6 +10,7 @@ import { PageSkeleton } from '@/components/PageSkeleton'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { firstName } from '@/lib/format'
+import { burst, GOLD } from '@/lib/sparks'
 import { cn } from '@/lib/utils'
 
 const WORDS = ['', 'Poor', 'Below average', 'Good', 'Very good', 'Excellent']
@@ -22,6 +23,7 @@ export function ReviewPage() {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [touched, setTouched] = useState(false)
+  const submitRef = useRef<HTMLButtonElement>(null)
 
   if (isLoading) return <PageSkeleton />
   if (isError || !swap) return <ErrorState error={error} onRetry={refetch} />
@@ -34,8 +36,10 @@ export function ReviewPage() {
     e.preventDefault()
     setTouched(true)
     if (!rating) return
+    const r = submitRef.current?.getBoundingClientRect()
     try {
       await review({ swapId: id, rating, comment: comment.trim() }).unwrap()
+      if (r) burst(r.left + r.width / 2, r.top + r.height / 2, { count: 40, colors: GOLD })
       toast.success(`Thanks. Your review is on ${first}'s profile.`)
       navigate(`/swaps/${id}`, { replace: true })
     } catch (err) {
@@ -93,7 +97,7 @@ export function ReviewPage() {
           <span className="self-end text-xs text-muted-foreground tabular-nums">{comment.length}/500</span>
         </div>
 
-        <Button type="submit" size="lg" disabled={saving}>
+        <Button ref={submitRef} type="submit" size="lg" disabled={saving}>
           {saving ? 'Sending…' : 'Submit review'}
         </Button>
       </form>

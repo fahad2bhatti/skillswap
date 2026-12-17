@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { useDashboardQuery } from '@/api/dashboardApi'
 import { ErrorState } from '@/components/ErrorState'
@@ -16,6 +17,13 @@ function subtitle(active: number, requests: number) {
   if (requests > 0) parts.push(`${plural(requests, 'request')} waiting for you`)
   return `${parts.join(' and ')}.`
 }
+
+/** Cards rise in one after another (40 ms apart) when the dashboard opens. */
+const rise = (i: number) => ({
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.32, ease: 'easeOut' as const, delay: 0.04 * i },
+})
 
 export function DashboardPage() {
   const { data, isLoading, isError, error, refetch } = useDashboardQuery(undefined, { refetchOnMountOrArgChange: true })
@@ -39,24 +47,24 @@ export function DashboardPage() {
 
       {/* Phones read top to bottom: what needs me, the ledger, progress, then the rest. */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-1">
+        <motion.div {...rise(0)} className="order-2 lg:order-none lg:col-start-1 lg:row-start-1">
           <LedgerCard ledger={data.ledger} stats={data.stats} />
-        </div>
-        <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-1">
+        </motion.div>
+        <motion.div {...rise(1)} className="order-3 lg:order-none lg:col-start-2 lg:row-start-1">
           <GoalProgress data={data} />
-        </div>
-        <div className="order-5 lg:order-none lg:col-start-1 lg:row-start-2">
+        </motion.div>
+        <motion.div {...rise(2)} className="order-5 lg:order-none lg:col-start-1 lg:row-start-2">
           <WeeklyChart weeks={data.weekly} />
-        </div>
-        <div className="order-1 empty:hidden lg:order-none lg:col-start-2 lg:row-start-2">
+        </motion.div>
+        <motion.div {...rise(3)} className="order-1 empty:hidden lg:order-none lg:col-start-2 lg:row-start-2">
           <NeedsYou data={data} />
-        </div>
-        <div className="order-6 lg:order-none lg:col-start-1 lg:row-start-3">
+        </motion.div>
+        <motion.div {...rise(4)} className="order-6 lg:order-none lg:col-start-1 lg:row-start-3">
           <RecommendedMatches />
-        </div>
-        <div className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
+        </motion.div>
+        <motion.div {...rise(5)} className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
           <ActiveSwaps swaps={data.activeSwaps} />
-        </div>
+        </motion.div>
       </div>
     </div>
   )

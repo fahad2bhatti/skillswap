@@ -15,6 +15,7 @@ import { SkillChip } from '@/components/SkillChip'
 import { Stars } from '@/components/Stars'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ago, firstName, sessions as nSessions } from '@/lib/format'
+import { burst } from '@/lib/sparks'
 import { cn } from '@/lib/utils'
 import { LogSessionForm } from './LogSessionForm'
 import { StatusChip } from './StatusChip'
@@ -121,10 +122,12 @@ export function SessionTimeline({ swap }: { swap: SwapDetail }) {
   const [justConfirmed, setJustConfirmed] = useState<string | null>(null)
   const first = firstName(partnerName(swap))
 
-  const confirm = async (sessionId: string) => {
+  const confirm = async (sessionId: string, from: Element) => {
+    const r = from.getBoundingClientRect()
     try {
       await confirmSession({ sessionId, swapId: swap.id }).unwrap()
       setJustConfirmed(sessionId)
+      burst(r.left + r.width / 2, r.top + r.height / 2, { count: 36 })
       toast.success('Session confirmed. It now counts on the ledger.')
     } catch (err) {
       toast.error(errorMessage(err))
@@ -161,7 +164,7 @@ export function SessionTimeline({ swap }: { swap: SwapDetail }) {
                     Confirmed
                   </SkillChip>
                 ) : s.canConfirm ? (
-                  <Button size="sm" onClick={() => confirm(s.id)} disabled={isLoading} className="w-full sm:w-auto">
+                  <Button size="sm" onClick={(e) => confirm(s.id, e.currentTarget)} disabled={isLoading} className="w-full sm:w-auto">
                     {isLoading && originalArgs?.sessionId === s.id ? 'Confirming…' : 'Confirm I learned this'}
                   </Button>
                 ) : (
