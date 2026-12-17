@@ -13,6 +13,8 @@ import { SetupBasicPage } from '@/pages/onboarding/SetupBasicPage'
 import { SetupLearnPage } from '@/pages/onboarding/SetupLearnPage'
 import { SetupTeachPage } from '@/pages/onboarding/SetupTeachPage'
 import { SignupPage } from '@/pages/SignupPage'
+import { SwapPage } from '@/pages/SwapPage'
+import { SwapsPage } from '@/pages/SwapsPage'
 
 export default function App() {
   return (
@@ -36,8 +38,8 @@ export default function App() {
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/people/:id" element={<MatchProfilePage />} />
             <Route path="/request/:userId" element={<RequestComposerPage />} />
-            <Route path="/swaps" element={<Placeholder title="Swaps" />} />
-            <Route path="/swaps/:id" element={<Placeholder title="Swap" />} />
+            <Route path="/swaps" element={<SwapsPage />} />
+            <Route path="/swaps/:id" element={<SwapPage />} />
             <Route path="/swaps/:id/review" element={<Placeholder title="Review" />} />
             <Route path="/profile" element={<Placeholder title="Profile" />} />
             <Route path="/profile/skills" element={<Placeholder title="My skills" />} />

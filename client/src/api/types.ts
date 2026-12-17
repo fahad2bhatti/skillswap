@@ -166,3 +166,29 @@ export interface SwapRequestInput {
   message?: string
   sessionsEach?: number
 }
+
+export interface SessionView {
+  id: string
+  number: number
+  topic: string
+  notes: string
+  scheduledAt: string | null
+  status: 'logged' | 'confirmed'
+  confirmedAt: string | null
+  iTaught: boolean
+  canConfirm: boolean
+}
+
+export type SwapListItem = SwapView & { progress: { percent: number; iGave: number; theyGave: number } }
+
+export interface SwapDetail extends SwapView {
+  progress: SwapProgress
+  sessions: SessionView[]
+  myReview: { rating: number; comment: string } | null
+}
+
+export interface SessionInput {
+  topic?: string
+  notes?: string
+  scheduledAt?: string | null
+}
