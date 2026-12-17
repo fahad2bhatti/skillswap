@@ -8,7 +8,7 @@ import type { SwapDetail } from '@/api/types'
 import { AnimatedCheck } from '@/components/AnimatedCheck'
 import { ProgressBar } from '@/components/ProgressBar'
 import { SkillChip } from '@/components/SkillChip'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { ago, firstName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { LogSessionForm } from './LogSessionForm'
@@ -59,7 +59,7 @@ export function SessionsPanel({ swap }: { swap: SwapDetail }) {
             href={swap.meetUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-input bg-card px-4 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40"
+            className={buttonVariants({ variant: 'outline', className: 'mt-1' })}
           >
             <Video className="size-5" aria-hidden />
             Join session on Jitsi
