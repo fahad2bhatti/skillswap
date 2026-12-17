@@ -20,10 +20,10 @@ export function SwapPreview() {
         <ArrowLeftRight className="size-5 flex-none text-primary sm:size-6" />
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <div className="flex min-w-0 flex-col items-end gap-1">
-            <span className="truncate font-semibold">Ali R.</span>
-            <span className="w-fit rounded-full bg-learn-bg px-2 py-1 text-xs font-semibold whitespace-nowrap text-learn sm:px-2.5"><span className="hidden sm:inline">Teaches </span>React</span>
+            <span className="truncate font-semibold">Hamza K.</span>
+            <span className="w-fit rounded-full bg-learn-bg px-2 py-1 text-xs font-semibold whitespace-nowrap text-learn sm:px-2.5"><span className="hidden sm:inline">Teaches </span>Python</span>
           </div>
-          <Avatar name="Ali Raza" className="size-10 sm:size-12" />
+          <Avatar name="Hamza Khan" className="size-10 sm:size-12" />
         </div>
       </div>
 
@@ -38,7 +38,7 @@ export function SwapPreview() {
           <Scale className="size-5" />
         </span>
         <div className="flex flex-col">
-          <span className="font-semibold text-destructive">Ali owes Sara 1 session</span>
+          <span className="font-semibold text-destructive">Hamza owes Sara 1 session</span>
           <span className="text-sm text-muted-foreground">Skill Ledger: nobody walks away owing.</span>
         </div>
       </div>
