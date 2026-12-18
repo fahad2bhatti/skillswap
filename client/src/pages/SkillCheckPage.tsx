@@ -90,6 +90,11 @@ function Quiz({ quiz, onDone }: { quiz: SkillQuizView; onDone: (r: SkillQuizResu
           {left}s
         </span>
       </div>
+      {quiz.source === 'bank' && (
+        <p className="rounded-[10px] bg-muted p-3 text-sm text-muted-foreground">
+          The AI was busy, so these are SkillSwap&apos;s own {quiz.skill.name} questions. The check counts the same.
+        </p>
+      )}
       <div className="flex gap-1.5" aria-label={`Question ${at + 1} of ${quiz.questions.length}`}>
         {quiz.questions.map((_, i) => (
           <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < at ? 'bg-[#7046D8]' : i === at ? 'bg-[#22C3E6]' : 'bg-muted')} />

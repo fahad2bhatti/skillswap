@@ -303,6 +303,8 @@ export interface SkillQuizView {
   skill: { id: number; name: string }
   level: string
   source: 'ai' | 'bank'
+  /** Why the AI didn't write it, when the quiz came from the question bank. */
+  aiNote?: string
   pass: number
   questions: { question: string; options: string[] }[]
 }

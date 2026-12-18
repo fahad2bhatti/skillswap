@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import { In } from "typeorm";
-import { z } from "zod";
 import { config } from "../config";
 import { db } from "../data-source";
 import type { QuizQuestion, SkillQuiz } from "../entities/SkillQuiz";
@@ -15,20 +14,64 @@ import { QUIZ_BANK } from "./quizBank";
 export const QUESTIONS = 5;
 export const PASS = 4;
 
-const questionSchema = z.object({
-  question: z.string().trim().min(8).max(300),
-  options: z.array(z.string().trim().min(1).max(160)).length(4),
-  answer: z.number().int().min(0).max(3),
-  explanation: z.string().trim().max(400).catch(""),
-});
+/** Text from a field that may be missing or not a string. */
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
 
-async function askGroq(skill: string, level: string): Promise<QuizQuestion[]> {
-  const prompt = `Write a ${QUESTIONS}-question multiple-choice quiz that checks whether someone really knows ${skill} at a ${level} level, well enough to teach it to a beginner.
-Practical questions about how things work and what code does, not trivia, history or version numbers. Each question has exactly 4 options and exactly one correct answer. The wrong options must be plausible.
-Reply with JSON only: {"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"one sentence why"}]}
-"answer" is the 0-based index of the correct option. No emoji.`;
+/** Pulls the JSON object out of a reply that may have code fences or prose around it. */
+function extractJson(raw: string): unknown {
+  const text = raw.replace(/```(?:json)?/gi, "");
+  const a = Math.min(...["{", "["].map((c) => text.indexOf(c)).filter((i) => i >= 0));
+  const b = Math.max(text.lastIndexOf("}"), text.lastIndexOf("]"));
+  if (!Number.isFinite(a) || b <= a) throw new Error("No JSON in the reply");
+  return JSON.parse(text.slice(a, b + 1));
+}
+
+/**
+ * Turns whatever shape the model wrote into clean questions. Models vary: the answer may be
+ * an index, "B", "2" or the option's text; options may be an object {A: ..., B: ...} or carry
+ * "A) " prefixes. Questions that still don't make sense are dropped one by one.
+ */
+export function normalizeQuiz(raw: unknown): QuizQuestion[] {
+  const r = raw as Record<string, unknown> | unknown[] | null;
+  const list: unknown[] = Array.isArray(r)
+    ? r
+    : ((r?.questions ?? r?.quiz ?? r?.items ?? r?.data ?? []) as unknown[]);
+  if (!Array.isArray(list)) return [];
+  const out: QuizQuestion[] = [];
+  for (const item of list) {
+    const q = (item ?? {}) as Record<string, unknown>;
+    const question = str(q.question ?? q.q ?? q.prompt ?? q.text).slice(0, 300);
+    let opts = q.options ?? q.choices ?? q.answers;
+    if (opts && !Array.isArray(opts) && typeof opts === "object") opts = Object.values(opts as object);
+    if (!Array.isArray(opts)) continue;
+    const options = opts.map((o) => str(typeof o === "object" && o ? (o as Record<string, unknown>).text ?? (o as Record<string, unknown>).option : o).replace(/^\s*\(?[A-Da-d][).:-]\s+/, "").slice(0, 160));
+    if (question.length < 8 || options.length !== 4 || options.some((o) => !o)) continue;
+    if (new Set(options.map((o) => o.toLowerCase())).size !== 4) continue;
+
+    const given = q.answer ?? q.correct ?? q.correctIndex ?? q.correct_index ?? q.correct_answer ?? q.correctAnswer ?? q.answerIndex ?? q.answer_index;
+    let answer = -1;
+    if (typeof given === "number" && Number.isInteger(given)) answer = given >= 0 && given <= 3 ? given : given === 4 ? 3 : -1;
+    else if (typeof given === "string") {
+      const g = given.trim();
+      if (/^[A-Da-d]$/.test(g)) answer = g.toUpperCase().charCodeAt(0) - 65;
+      else if (/^[0-3]$/.test(g)) answer = Number(g);
+      else {
+        const t = g.replace(/^\s*\(?[A-Da-d][).:-]\s+/, "").toLowerCase();
+        answer = options.findIndex((o) => o.toLowerCase() === t);
+        if (answer < 0) answer = options.findIndex((o) => t.length > 3 && (o.toLowerCase().includes(t) || t.includes(o.toLowerCase())));
+      }
+    }
+    if (answer < 0 || answer > 3) continue;
+    out.push({ question, options, answer, explanation: str(q.explanation ?? q.why ?? q.reason).slice(0, 400) });
+  }
+  return out;
+}
+
+const SYSTEM = "You are a strict senior developer writing fair technical quizzes. Output valid JSON only.";
+
+async function callGroq(prompt: string, jsonMode: boolean): Promise<QuizQuestion[]> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20_000);
+  const timer = setTimeout(() => controller.abort(), 25_000);
   try {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -36,27 +79,58 @@ Reply with JSON only: {"questions":[{"question":"...","options":["...","...","..
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.groqApiKey}` },
       body: JSON.stringify({
         model: config.groqModel,
-        temperature: 0.5,
-        response_format: { type: "json_object" },
+        temperature: 0.4,
+        max_completion_tokens: 4096,
+        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
         ...(config.groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         messages: [
-          { role: "system", content: "You are a strict senior developer writing fair technical quizzes. Output valid JSON only." },
+          { role: "system", content: SYSTEM },
           { role: "user", content: prompt },
         ],
       }),
     });
-    if (!res.ok) throw new Error(`Groq responded ${res.status}`);
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const raw = JSON.parse(data.choices?.[0]?.message?.content ?? "{}") as { questions?: unknown[] };
-    const good = (raw.questions ?? []).flatMap((q) => {
-      const r = questionSchema.safeParse(q);
-      return r.success ? [r.data] : [];
-    });
+    const body = await res.text();
+    if (!res.ok) {
+      // JSON mode can reject an almost-right reply; Groq sends it back as failed_generation.
+      const failed = (() => {
+        try {
+          return (JSON.parse(body) as { error?: { failed_generation?: string } }).error?.failed_generation;
+        } catch {
+          return undefined;
+        }
+      })();
+      if (failed) {
+        const rescued = normalizeQuiz(extractJson(failed));
+        if (rescued.length >= QUESTIONS) return rescued.slice(0, QUESTIONS);
+      }
+      throw new Error(`Groq responded ${res.status}: ${body.slice(0, 200)}`);
+    }
+    const content = (JSON.parse(body) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content ?? "";
+    const good = normalizeQuiz(extractJson(content));
     if (good.length < QUESTIONS) throw new Error(`Only ${good.length} usable questions`);
     return good.slice(0, QUESTIONS);
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Tries JSON mode first, then plain text with the JSON cut out of it. */
+async function askGroq(skill: string, level: string, problems: string[]): Promise<QuizQuestion[] | null> {
+  const prompt = `Write a ${QUESTIONS + 1}-question multiple-choice quiz that checks whether someone really knows ${skill} at a ${level} level, well enough to teach it to a beginner.
+Practical questions about how things work and what code does, not trivia, history or version numbers. Each question has exactly 4 options and exactly one correct answer. The wrong options must be plausible.
+Keep code inside questions short and use single quotes in code, so the JSON stays valid.
+Reply with JSON only: {"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"one sentence why"}]}
+"answer" is the 0-based index (0 to 3) of the correct option. No emoji.`;
+  for (const jsonMode of [true, false]) {
+    try {
+      return await callGroq(prompt, jsonMode);
+    } catch (err) {
+      const why = err instanceof Error ? (err.name === "AbortError" ? "timed out" : err.message) : String(err);
+      problems.push(`${jsonMode ? "json mode" : "text mode"}: ${why}`.slice(0, 300));
+      console.warn(`Skill Check quiz for ${skill} (${jsonMode ? "json" : "text"} mode) failed:`, why);
+    }
+  }
+  return null;
 }
 
 /** Shuffles each question's options so the right answer's position tells nothing. */
@@ -88,13 +162,9 @@ export async function startQuiz(userId: string, skillId: number) {
 
   let questions: QuizQuestion[] | null = null;
   let source: "ai" | "bank" = "ai";
-  if (config.groqApiKey) {
-    try {
-      questions = await askGroq(skill.name, teaches.level);
-    } catch (err) {
-      console.warn(`Skill Check quiz failed for ${skill.name}:`, (err as Error).message);
-    }
-  }
+  const problems: string[] = [];
+  if (config.groqApiKey) questions = await askGroq(skill.name, teaches.level, problems);
+  else problems.push("GROQ_API_KEY is not set");
   if (!questions && QUIZ_BANK[skill.name]) {
     questions = QUIZ_BANK[skill.name]!;
     source = "bank";
@@ -104,7 +174,8 @@ export async function startQuiz(userId: string, skillId: number) {
   const quiz = await db.skillQuizzes().save(
     db.skillQuizzes().create({ userId, skillId, level: teaches.level, questions: shuffle(questions), source }),
   );
-  return publicQuiz(quiz, skill.name);
+  // Why the AI didn't write this quiz, so a fallback is easy to diagnose from the browser.
+  return { ...publicQuiz(quiz, skill.name), ...(source === "bank" ? { aiNote: problems.join(" | ") } : {}) };
 }
 
 export async function submitQuiz(userId: string, quizId: string, answers: number[]) {
