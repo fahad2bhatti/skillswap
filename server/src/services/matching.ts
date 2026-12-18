@@ -2,7 +2,7 @@ import { In, Not } from "typeorm";
 import { db } from "../data-source";
 import type { User } from "../entities/User";
 import { LEVELS, type SkillLevel, type UserSkill } from "../entities/UserSkill";
-import { verifiedSkills } from "./skillCheck";
+import { isVerified, verifiedSkills } from "./skillCheck";
 import { getStats } from "./stats";
 
 /**
@@ -156,9 +156,9 @@ export async function findMatches(meId: string, limit = 30): Promise<Match[]> {
       id: p.teacher.skillId,
       name: p.teacher.skill.name,
       level: p.teacher.level,
-      verified: verified.get(p.teacher.userId)?.has(p.teacher.skillId) ?? false,
+      verified: isVerified(verified, p.teacher.userId, p.teacher.skillId, p.teacher.level),
     });
-    const theirVerified = theyTeach.filter((p) => verified.get(them.id)?.has(p.teacher.skillId));
+    const theirVerified = theyTeach.filter((p) => isVerified(verified, them.id, p.teacher.skillId, p.teacher.level));
     if (theirVerified.length) reasons.push(`Verified by AI in ${theirVerified.map((p) => p.teacher.skill.name).join(", ")}`);
 
     matches.push({

@@ -310,6 +310,9 @@ export interface SkillQuizView {
 }
 
 export interface SkillQuizResult {
+  id: string
+  source: 'ai' | 'bank'
+  submittedAt: string
   skill: { id: number; name: string }
   level: SkillLevel
   /** False when the skill isn't in my teach list yet. */
@@ -319,4 +322,20 @@ export interface SkillQuizResult {
   pass: number
   passed: boolean
   review: { question: string; options: string[]; chosen: number; answer: number; explanation: string }[]
+}
+
+export interface SkillQuizAttempt {
+  id: string
+  skill: { id: number; name: string }
+  level: SkillLevel
+  source: 'ai' | 'bank'
+  score: number
+  total: number
+  passed: boolean
+  submittedAt: string
+}
+
+export interface SkillQuizHistory {
+  summary: { attempts: number; passed: number; skillsVerified: number; averageScore: number }
+  attempts: SkillQuizAttempt[]
 }

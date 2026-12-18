@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique } from "typeorm";
 
 export interface QuizQuestion {
   question: string;
@@ -10,6 +10,7 @@ export interface QuizQuestion {
 
 /** One AI Skill Check attempt. Answers stay on the server until it is submitted. */
 @Entity("skill_quizzes")
+@Index(["userId", "submittedAt"])
 export class SkillQuiz {
   @PrimaryGeneratedColumn("uuid")
   id: string;

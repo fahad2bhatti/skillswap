@@ -1,4 +1,4 @@
-import { BadgeCheck, Bot, Check, Clock, Plus, RotateCcw, Search, ShieldCheck, Timer, X } from 'lucide-react'
+import { BadgeCheck, Bot, Check, ChevronRight, Clock, History, Plus, RotateCcw, Search, ShieldCheck, Timer, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -6,11 +6,12 @@ import { toast } from 'sonner'
 import { useMeQuery } from '@/api/authApi'
 import { errorMessage } from '@/api/baseApi'
 import { useSkillsQuery, useUpdateSkillsMutation } from '@/api/profileApi'
-import { useStartSkillCheckMutation, useSubmitSkillCheckMutation } from '@/api/skillCheckApi'
+import { useSkillCheckAttemptQuery, useSkillCheckHistoryQuery, useStartSkillCheckMutation, useSubmitSkillCheckMutation } from '@/api/skillCheckApi'
 import type { SkillLevel, SkillQuizResult, SkillQuizView } from '@/api/types'
 import { PageHeader } from '@/components/PageHeader'
 import { SkillLogo } from '@/components/SkillLogo'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { ago } from '@/lib/format'
 import { burst, GOLD } from '@/lib/sparks'
 import { cn } from '@/lib/utils'
 
@@ -166,10 +167,10 @@ function AddToTeach({ result }: { result: SkillQuizResult }) {
   )
 }
 
-function Result({ result, onRetry }: { result: SkillQuizResult; onRetry: () => void }) {
+function Result({ result, onRetry, fromRecord }: { result: SkillQuizResult; onRetry: () => void; fromRecord?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!result.passed || !ref.current) return
+    if (fromRecord || !result.passed || !ref.current) return
     const r = ref.current.getBoundingClientRect()
     burst(r.left + r.width / 2, r.top + r.height / 2, { colors: GOLD, count: 80 })
   }, [result.passed])
@@ -185,6 +186,12 @@ function Result({ result, onRetry }: { result: SkillQuizResult; onRetry: () => v
         <p className="text-4xl font-bold tabular-nums">
           {result.score}/{result.total}
         </p>
+        {fromRecord && (
+          <p className="text-sm text-muted-foreground">
+            <span className="capitalize">{result.level}</span> level · {ago(result.submittedAt)}
+            {result.source === 'bank' ? ' · SkillSwap question bank' : ' · written by AI'}
+          </p>
+        )}
         <p className="max-w-md text-muted-foreground">
           {result.passed
             ? result.teaches
@@ -200,7 +207,7 @@ function Result({ result, onRetry }: { result: SkillQuizResult; onRetry: () => v
             </Link>
           ) : null}
           <Button variant="outline" onClick={onRetry}>
-            {result.passed ? 'Verify another skill' : 'Try again'}
+            {fromRecord ? 'Back to my record' : result.passed ? 'Verify another skill' : 'Try again'}
           </Button>
         </div>
       </div>
@@ -228,11 +235,89 @@ function Result({ result, onRetry }: { result: SkillQuizResult; onRetry: () => v
   )
 }
 
+/** Every attempt I submitted, newest first, with a short summary on top. */
+function Record({ onOpen }: { onOpen: (id: string) => void }) {
+  const { data } = useSkillCheckHistoryQuery()
+  if (!data || data.attempts.length === 0) return null
+  const { summary } = data
+  const stats = [
+    { label: 'Attempts', value: summary.attempts },
+    { label: 'Passed', value: summary.passed },
+    { label: 'Skills verified', value: summary.skillsVerified },
+    { label: 'Average score', value: `${summary.averageScore}/5` },
+  ]
+  return (
+    <section id="record" aria-labelledby="record-title" className="flex scroll-mt-24 flex-col gap-3">
+      <h2 id="record-title" className="flex items-center gap-2 text-[17px] font-bold">
+        <History className="size-5 text-teach" aria-hidden /> Your record
+      </h2>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-xl border border-border bg-card p-3">
+            <dt className="text-sm text-muted-foreground">{s.label}</dt>
+            <dd className="text-2xl font-bold tabular-nums">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {data.attempts.map((a) => (
+          <li key={a.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(a.id)}
+              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
+            >
+              <SkillLogo name={a.skill.name} className="size-5 flex-none" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-semibold">{a.skill.name}</span>
+                <span className="text-sm text-muted-foreground">
+                  <span className="capitalize">{a.level}</span> · {ago(a.submittedAt)}
+                </span>
+              </span>
+              <span className="font-bold tabular-nums">
+                {a.score}/{a.total}
+              </span>
+              <span
+                className={cn(
+                  'w-16 flex-none rounded-full py-0.5 text-center text-xs font-bold',
+                  a.passed ? 'bg-success-bg text-success' : 'bg-destructive/10 text-destructive',
+                )}
+              >
+                {a.passed ? 'Passed' : 'Failed'}
+              </span>
+              <ChevronRight className="size-4 flex-none text-muted-foreground" aria-hidden />
+              <span className="sr-only">Open this attempt</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** One past attempt, read-only, with the questions and what I answered. */
+function PastAttempt({ id, onBack }: { id: string; onBack: () => void }) {
+  const { data, isLoading, isError } = useSkillCheckAttemptQuery(id)
+  if (isLoading) return <p className="text-muted-foreground" role="status">Loading the attempt…</p>
+  if (isError || !data)
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p>That attempt couldn&apos;t be loaded.</p>
+        <Button variant="outline" onClick={onBack}>
+          Back to my record
+        </Button>
+      </div>
+    )
+  return <Result result={data} onRetry={onBack} fromRecord />
+}
+
 export function SkillCheckPage() {
   const { data: me } = useMeQuery()
   const [params, setParams] = useSearchParams()
   const [start, { isLoading, originalArgs }] = useStartSkillCheckMutation()
   const [quiz, setQuiz] = useState<SkillQuizView | null>(null)
+  // /skill-check?attempt=<id> opens a past attempt from the record.
+  const attempt = params.get('attempt')
   const [result, setResult] = useState<SkillQuizResult | null>(null)
   const { data: allSkills = [] } = useSkillsQuery()
   const [q, setQ] = useState('')
@@ -267,7 +352,15 @@ export function SkillCheckPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="AI Skill Check" subtitle="Verify the skills you teach." back="/profile/skills" />
-      {result ? (
+      {attempt ? (
+        <PastAttempt
+          id={attempt}
+          onBack={() => {
+            setParams({}, { replace: true })
+            requestAnimationFrame(() => document.getElementById('record')?.scrollIntoView({ block: 'start' }))
+          }}
+        />
+      ) : result ? (
         <Result
           result={result}
           onRetry={() => {
@@ -308,7 +401,7 @@ export function SkillCheckPage() {
                           {s.name}
                           {s.verified && <BadgeCheck className="size-4 text-[#7046D8]" aria-label="Verified by AI" />}
                         </span>
-                        <span className="text-sm text-muted-foreground capitalize">{s.verified ? 'Verified by AI' : s.level}</span>
+                        <span className={cn('text-sm text-muted-foreground', !s.verified && 'capitalize')}>{s.verified ? 'Verified by AI' : s.level}</span>
                       </span>
                       <Button size="sm" variant={s.verified ? 'outline' : 'default'} disabled={isLoading} onClick={() => begin(s.skillId)}>
                         {loading ? 'AI is writing…' : s.verified ? 'Retake' : 'Verify'}
@@ -320,6 +413,13 @@ export function SkillCheckPage() {
             )}
             {isLoading && <p className="text-sm text-muted-foreground" role="status">AI is writing 5 questions at your level. This takes a few seconds.</p>}
           </section>
+
+          <Record
+            onOpen={(id) => {
+              setParams({ attempt: id })
+              window.scrollTo({ top: 0 })
+            }}
+          />
 
           <section aria-labelledby="all-title" className="flex flex-col gap-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

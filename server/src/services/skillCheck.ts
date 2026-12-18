@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { In } from "typeorm";
+import { In, IsNull, Not } from "typeorm";
 import { config } from "../config";
 import { db } from "../data-source";
 import type { QuizQuestion, SkillQuiz } from "../entities/SkillQuiz";
@@ -195,56 +195,114 @@ export async function submitQuiz(userId: string, quizId: string, answers: number
   await db.skillQuizzes().save(quiz);
 
   const passed = score >= PASS;
-  if (passed) {
+  const before = await db.skillVerifications().findOneBy({ userId, skillId: quiz.skillId });
+  if (passed && !(before && (RANK[before.level] ?? 0) > (RANK[quiz.level] ?? 0))) {
     await db.skillVerifications().upsert(
       { userId, skillId: quiz.skillId, score, total: quiz.questions.length, level: quiz.level, verifiedAt: new Date() },
       ["userId", "skillId"],
     );
   }
+  return reviewOf(quiz);
+}
+
+/** A submitted attempt with its answers and explanations, for the result screen and the record. */
+async function reviewOf(quiz: SkillQuiz) {
   const skill = await db.skills().findOneBy({ id: quiz.skillId });
-  const teach = await db.userSkills().findOne({ where: { userId, skillId: quiz.skillId, type: "teach" } });
+  const teach = await db.userSkills().findOne({ where: { userId: quiz.userId, skillId: quiz.skillId, type: "teach" } });
+  const answers = quiz.answers ?? [];
+  const score = quiz.score ?? 0;
   return {
+    id: quiz.id,
     skill: { id: quiz.skillId, name: skill?.name ?? "" },
     level: quiz.level,
+    source: quiz.source,
+    submittedAt: quiz.submittedAt,
     /** False when the skill isn't in the user's teach list yet: the badge shows once it is. */
     teaches: Boolean(teach),
     score,
     total: quiz.questions.length,
     pass: PASS,
-    passed,
+    passed: score >= PASS,
     review: quiz.questions.map((q, i) => ({
       question: q.question,
       options: q.options,
-      chosen: answers[i],
+      chosen: answers[i] ?? -1,
       answer: q.answer,
       explanation: q.explanation,
     })),
   };
 }
 
-/** userId → skill ids that user verified. */
-export async function verifiedSkills(userIds: string[]): Promise<Map<string, Set<number>>> {
-  const out = new Map<string, Set<number>>();
+/** My Skill Check record: every submitted attempt, newest first, plus a summary. */
+export async function quizHistory(userId: string) {
+  const quizzes = await db.skillQuizzes().find({
+    where: { userId, submittedAt: Not(IsNull()) },
+    order: { submittedAt: "DESC" },
+    take: 100,
+  });
+  const skills = new Map((await db.skills().findBy({ id: In([...new Set(quizzes.map((q) => q.skillId))]) })).map((s) => [s.id, s.name]));
+  const attempts = quizzes.map((q) => ({
+    id: q.id,
+    skill: { id: q.skillId, name: skills.get(q.skillId) ?? "" },
+    level: q.level,
+    source: q.source,
+    score: q.score ?? 0,
+    total: q.questions.length,
+    passed: (q.score ?? 0) >= PASS,
+    submittedAt: q.submittedAt,
+  }));
+  const passed = attempts.filter((a) => a.passed);
+  return {
+    summary: {
+      attempts: attempts.length,
+      passed: passed.length,
+      skillsVerified: new Set(passed.map((a) => a.skill.id)).size,
+      averageScore: attempts.length ? Math.round((10 * attempts.reduce((n, a) => n + a.score, 0)) / attempts.length) / 10 : 0,
+    },
+    attempts,
+  };
+}
+
+export async function quizAttempt(userId: string, id: string) {
+  const quiz = await db.skillQuizzes().findOneBy({ id });
+  if (!quiz || quiz.userId !== userId || !quiz.submittedAt) throw notFound("Quiz");
+  return reviewOf(quiz);
+}
+
+const RANK: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 2 };
+
+/**
+ * userId → skillId → level the user passed a Skill Check at. A badge only counts up to that
+ * level: raise your teach level above it and the skill needs a new check.
+ */
+export async function verifiedSkills(userIds: string[]): Promise<Map<string, Map<number, string>>> {
+  const out = new Map<string, Map<number, string>>();
   if (userIds.length === 0) return out;
   for (const v of await db.skillVerifications().findBy({ userId: In(userIds) })) {
-    if (!out.has(v.userId)) out.set(v.userId, new Set());
-    out.get(v.userId)!.add(v.skillId);
+    if (!out.has(v.userId)) out.set(v.userId, new Map());
+    out.get(v.userId)!.set(v.skillId, v.level);
   }
   return out;
 }
+
+/** True when the user passed a check for this skill at or above the level they claim now. */
+export const isVerified = (verified: Map<string, Map<number, string>>, userId: string, skillId: number, claimed: string) => {
+  const at = verified.get(userId)?.get(skillId);
+  return at !== undefined && (RANK[at] ?? 0) >= (RANK[claimed] ?? 0);
+};
 
 /** A user's skills as the API shows them, with `verified` on teach skills that passed a Skill Check. */
 export async function skillsWithVerification(
   userId: string,
   skills: { skillId: number; skill: { name: string; category: string }; type: "teach" | "learn"; level: string }[],
 ) {
-  const verified = (await verifiedSkills([userId])).get(userId) ?? new Set<number>();
+  const verified = await verifiedSkills([userId]);
   return skills.map((s) => ({
     skillId: s.skillId,
     name: s.skill.name,
     category: s.skill.category,
     type: s.type,
     level: s.level,
-    verified: s.type === "teach" && verified.has(s.skillId),
+    verified: s.type === "teach" && isVerified(verified, userId, s.skillId, s.level),
   }));
 }

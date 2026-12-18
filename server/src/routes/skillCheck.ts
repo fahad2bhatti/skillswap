@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { asyncHandler, parse } from "../lib/http";
 import { requireAuth, userId } from "../middleware/auth";
-import { startQuiz, submitQuiz } from "../services/skillCheck";
+import { quizAttempt, quizHistory, startQuiz, submitQuiz } from "../services/skillCheck";
 
 export const skillCheckRouter = Router();
 skillCheckRouter.use(requireAuth);
@@ -35,5 +35,20 @@ skillCheckRouter.post(
     const { id } = parse(z.object({ id: z.string().uuid("Invalid id") }), req.params);
     const { answers } = parse(z.object({ answers: z.array(z.number().int().min(-1).max(3)).min(1).max(10) }), req.body);
     res.json(await submitQuiz(userId(req), id, answers));
+  }),
+);
+
+skillCheckRouter.get(
+  "/skill-checks",
+  asyncHandler(async (req, res) => {
+    res.json(await quizHistory(userId(req)));
+  }),
+);
+
+skillCheckRouter.get(
+  "/skill-checks/:id",
+  asyncHandler(async (req, res) => {
+    const { id } = parse(z.object({ id: z.string().uuid("Invalid id") }), req.params);
+    res.json(await quizAttempt(userId(req), id));
   }),
 );
