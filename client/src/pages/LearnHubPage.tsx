@@ -2,6 +2,7 @@ import { CheckCircle2, ChevronRight, PlayCircle, Search, Sparkles } from 'lucide
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMeQuery } from '@/api/authApi'
+import { useMyLearningQuery } from '@/api/learningApi'
 import { useSkillsQuery } from '@/api/profileApi'
 import { SkillLogo } from '@/components/SkillLogo'
 
@@ -16,6 +17,12 @@ export function LearnHubPage() {
   const { data: me } = useMeQuery()
   const { data: skills = [] } = useSkillsQuery()
   const [q, setQ] = useState('')
+  const { data: journey = [] } = useMyLearningQuery()
+  const progressOf = new Map(journey.map((j) => [j.skill.id, j]))
+  const status = (id: number, fallback: string) => {
+    const j = progressOf.get(id)
+    return !j ? fallback : j.completedAt ? 'Roadmap finished' : `${j.done} of ${j.total} steps done`
+  }
   const mine = (me?.skills ?? []).filter((s) => s.type === 'learn')
   const shown = useMemo(() => skills.filter((s) => s.name.toLowerCase().includes(q.trim().toLowerCase())), [skills, q])
 
@@ -47,7 +54,7 @@ export function LearnHubPage() {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {mine.map((s) => (
               <li key={s.skillId}>
-                <SkillTile id={s.skillId} name={s.name} sub="Open my learning path" big />
+                <SkillTile id={s.skillId} name={s.name} sub={status(s.skillId, 'Open my learning path')} percent={progressOf.get(s.skillId)?.percent} big />
               </li>
             ))}
           </ul>
@@ -73,7 +80,7 @@ export function LearnHubPage() {
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((s) => (
             <li key={s.id}>
-              <SkillTile id={s.id} name={s.name} sub={s.category} />
+              <SkillTile id={s.id} name={s.name} sub={status(s.id, s.category)} percent={progressOf.get(s.id)?.percent} />
             </li>
           ))}
         </ul>
@@ -83,7 +90,7 @@ export function LearnHubPage() {
   )
 }
 
-function SkillTile({ id, name, sub, big }: { id: number; name: string; sub: string; big?: boolean }) {
+function SkillTile({ id, name, sub, big, percent }: { id: number; name: string; sub: string; big?: boolean; percent?: number }) {
   return (
     <Link
       to={`/learn/${id}`}
@@ -94,7 +101,12 @@ function SkillTile({ id, name, sub, big }: { id: number; name: string; sub: stri
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold">{name}</span>
-        <span className="truncate text-sm text-muted-foreground">{sub}</span>
+        <span className={percent === 100 ? 'truncate text-sm font-semibold text-success' : 'truncate text-sm text-muted-foreground'}>{sub}</span>
+        {percent !== undefined && percent < 100 && (
+          <span className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <span className="block h-full rounded-full bg-gradient-to-r from-[#22C3E6] to-[#7046D8]" style={{ width: `${Math.max(percent, 4)}%` }} />
+          </span>
+        )}
       </span>
       <ChevronRight className="size-5 flex-none text-muted-foreground" aria-hidden />
     </Link>

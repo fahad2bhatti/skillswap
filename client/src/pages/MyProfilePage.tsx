@@ -8,6 +8,7 @@ import { PageSkeleton } from '@/components/PageSkeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { ProfileExtras } from '@/features/profile/ProfileExtras'
 import { ProfileHeader } from '@/features/profile/ProfileHeader'
+import { LearningJourney } from '@/features/profile/LearningJourney'
 import { SkillLists } from '@/features/profile/SkillLists'
 
 /** How other people see me, with links to edit skills and settings. */
@@ -46,6 +47,7 @@ export function MyProfilePage() {
           </section>
         </div>
         <div className="flex flex-col gap-4">
+          <LearningJourney items={user.learning ?? []} mine />
           <ProfileExtras user={user} />
         </div>
       </div>

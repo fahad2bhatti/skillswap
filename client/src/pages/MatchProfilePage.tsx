@@ -8,6 +8,7 @@ import { PageSkeleton } from '@/components/PageSkeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { ProfileExtras } from '@/features/profile/ProfileExtras'
 import { ProfileHeader } from '@/features/profile/ProfileHeader'
+import { LearningJourney } from '@/features/profile/LearningJourney'
 import { SkillLists } from '@/features/profile/SkillLists'
 import { firstName } from '@/lib/format'
 
@@ -44,6 +45,7 @@ export function MatchProfilePage() {
           </section>
         </div>
         <div className="flex flex-col gap-4">
+          <LearningJourney items={user.learning ?? []} />
           <ProfileExtras user={user} />
         </div>
       </div>

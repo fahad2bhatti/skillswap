@@ -4,6 +4,7 @@ import { config } from "./config";
 import { Circle } from "./entities/Circle";
 import { SkillQuiz, SkillVerification } from "./entities/SkillQuiz";
 import { LearningPath } from "./entities/LearningPath";
+import { LearningProgress } from "./entities/LearningProgress";
 import { Review } from "./entities/Review";
 import { Session } from "./entities/Session";
 import { Skill } from "./entities/Skill";
@@ -19,7 +20,7 @@ export const AppDataSource = new DataSource({
   logging: false,
   // Serverless instances each open their own pool; keep it small so Neon's limit holds.
   extra: { max: Number(process.env.DB_POOL_MAX ?? 5), connectionTimeoutMillis: 10_000, idleTimeoutMillis: 10_000 },
-  entities: [User, Skill, UserSkill, Swap, Session, Review, LearningPath, Circle, SkillQuiz, SkillVerification],
+  entities: [User, Skill, UserSkill, Swap, Session, Review, LearningPath, Circle, SkillQuiz, SkillVerification, LearningProgress],
 });
 
 export const db = {
@@ -30,6 +31,7 @@ export const db = {
   sessions: () => AppDataSource.getRepository(Session),
   reviews: () => AppDataSource.getRepository(Review),
   learningPaths: () => AppDataSource.getRepository(LearningPath),
+  learningProgress: () => AppDataSource.getRepository(LearningProgress),
   circles: () => AppDataSource.getRepository(Circle),
   skillQuizzes: () => AppDataSource.getRepository(SkillQuiz),
   skillVerifications: () => AppDataSource.getRepository(SkillVerification),

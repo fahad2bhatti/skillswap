@@ -170,6 +170,7 @@ export interface PublicUser {
   stats: UserStats
   reviews: { id: string; rating: number; comment: string | null; reviewer: { id: string; name: string }; createdAt: string }[]
   certificates: { swapId: string; taught: string; learned: string; partner: string; completedAt: string }[]
+  learning: LearningJourneyItem[]
 }
 
 export interface SwapRequestInput {
@@ -236,6 +237,34 @@ export interface LearningPath {
   /** True when the AI searched the web; false when only official guides are shown. */
   searched: boolean
   cachedAt: string
+  /** My progress once I started this path; null before. */
+  progress: LearningProgressView | null
+}
+
+export interface LearningProgressView {
+  level: SkillLevel
+  doneSteps: number[]
+  watched: string[]
+  done: number
+  total: number
+  percent: number
+  /** First step not done yet; -1 when the roadmap is finished. */
+  nextStep: number
+  startedAt: string
+  updatedAt: string
+  completedAt: string | null
+}
+
+export interface LearningJourneyItem {
+  skill: { id: number; name: string }
+  level: SkillLevel
+  done: number
+  total: number
+  percent: number
+  nextStepTitle: string | null
+  startedAt: string
+  updatedAt: string
+  completedAt: string | null
 }
 
 export interface SkillRefLite {

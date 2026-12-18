@@ -26,7 +26,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Me', 'Matches', 'Swaps', 'Swap', 'Dashboard', 'Ledger', 'User', 'Circles', 'Circle', 'SkillChecks'],
+  tagTypes: ['Me', 'Matches', 'Swaps', 'Swap', 'Dashboard', 'Ledger', 'User', 'Circles', 'Circle', 'SkillChecks', 'Learning'],
   // Coming back to the tab or the network refreshes what is on screen.
   refetchOnFocus: true,
   refetchOnReconnect: true,

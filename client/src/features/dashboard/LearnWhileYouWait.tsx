@@ -1,6 +1,8 @@
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMeQuery } from '@/api/authApi'
+import { useMyLearningQuery } from '@/api/learningApi'
+import { ProgressBar } from '@/components/ProgressBar'
 import type { Dashboard } from '@/api/types'
 import { SkillLogo } from '@/components/SkillLogo'
 
@@ -9,6 +11,10 @@ export function LearnWhileYouWait({ data }: { data: Dashboard }) {
   const { data: me } = useMeQuery()
   const covered = new Set(data.activeSwaps.map((s) => s.theyTeach.id))
   const waiting = (me?.skills ?? []).filter((s) => s.type === 'learn' && !covered.has(s.skillId))
+  // The roadmap I touched last and haven't finished: pick up exactly where I left off.
+  const { data: journey = [] } = useMyLearningQuery()
+  const current = journey.find((j) => !j.completedAt)
+  const progressOf = new Map(journey.map((j) => [j.skill.id, j]))
 
   return (
     <section
@@ -22,17 +28,26 @@ export function LearnWhileYouWait({ data }: { data: Dashboard }) {
             NEW · AI LEARNING PATH
           </span>
           <h2 id="learn-wait-title" className="text-xl font-bold">
-            {waiting.length > 0 ? 'Learn while you wait for a partner' : 'Learn any skill with AI'}
+            {current ? `Continue learning ${current.skill.name}` : waiting.length > 0 ? 'Learn while you wait for a partner' : 'Learn any skill with AI'}
           </h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            AI searches the web for a roadmap, YouTube lessons and docs. Every link is checked before you see it.
-          </p>
+          {current ? (
+            <div className="flex max-w-xl flex-col gap-1.5">
+              <ProgressBar value={current.percent} label={`${current.skill.name} roadmap progress`} />
+              <p className="text-sm text-muted-foreground">
+                {current.done} of {current.total} steps done{current.nextStepTitle ? ` · Next: ${current.nextStepTitle}` : ''}
+              </p>
+            </div>
+          ) : (
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              AI searches the web for a roadmap, YouTube lessons and docs. Every link is checked before you see it.
+            </p>
+          )}
         </div>
         <Link
-          to="/learn"
+          to={current ? `/learn/${current.skill.id}` : '/learn'}
           className="btn-shimmer inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Open AI Learning Path
+          {current ? 'Continue where I left off' : 'Open AI Learning Path'}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
@@ -46,6 +61,11 @@ export function LearnWhileYouWait({ data }: { data: Dashboard }) {
               >
                 <SkillLogo name={s.name} className="size-5" />
                 {s.name}
+                {progressOf.get(s.skillId) && (
+                  <span className="text-xs font-bold text-teach">
+                    {progressOf.get(s.skillId)!.completedAt ? '✓' : `${progressOf.get(s.skillId)!.done}/${progressOf.get(s.skillId)!.total}`}
+                  </span>
+                )}
                 <span className="sr-only">: open learning path</span>
               </Link>
             </li>

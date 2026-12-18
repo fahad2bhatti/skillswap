@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { learningJourney } from "../services/learningProgress";
 import { skillsWithVerification } from "../services/skillCheck";
 import rateLimit from "express-rate-limit";
 import { In } from "typeorm";
@@ -125,6 +126,7 @@ profileRouter.get(
       memberSince: user.createdAt,
       skills: await skillsWithVerification(user.id, user.skills),
       stats: await getUserStats(id),
+      learning: await learningJourney(id),
       reviews: visibleReviews.map((r) => ({
         id: r.id,
         rating: r.rating,
