@@ -17,7 +17,9 @@ import type { LearningPathData, LearningResource, RoadmapStep } from "../entitie
  */
 
 const CACHE_MS = 7 * 24 * 60 * 60 * 1000;
-const FALLBACK_CACHE_MS = 60 * 60 * 1000;
+const FALLBACK_CACHE_MS = 10 * 60 * 1000; // retry a failed search after 10 minutes
+/** Bump when the shape or quality of a path changes, so old cached paths are rebuilt. */
+const CACHE_VERSION = 2;
 
 /** Official or long-standing free guides, checked again before they are shown. */
 const OFFICIAL: Record<string, { title: string; url: string }[]> = {
@@ -64,20 +66,33 @@ const OFFICIAL: Record<string, { title: string; url: string }[]> = {
   "Technical Writing": [{ title: "Google Technical Writing courses", url: "https://developers.google.com/tech-writing" }],
 };
 
+const text = (max: number) => z.string().trim().transform((s) => s.slice(0, max));
 const stepSchema = z.object({
-  title: z.string().trim().min(3).max(90),
-  goal: z.string().trim().min(5).max(240),
-  topics: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  title: text(90).pipe(z.string().min(2)),
+  goal: text(240).catch(""),
+  topics: z
+    .array(z.unknown())
+    .catch([])
+    .transform((a) => a.filter((t): t is string => typeof t === "string" && t.trim().length > 0).map((t) => t.trim().slice(0, 60)).slice(0, 8)),
 });
 const resourceSchema = z.object({
-  title: z.string().trim().min(2).max(160),
+  title: text(160).pipe(z.string().min(2)),
   url: z.string().trim().url(),
   type: z.enum(["video", "playlist", "docs", "course", "article"]).catch("article"),
-  why: z.string().trim().max(240).default(""),
+  why: text(240).catch(""),
 });
+/** Keeps the items that parse and drops the rest, so one odd item never sinks the whole answer. */
+const each = <T extends z.ZodTypeAny>(schema: T) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .transform((items) => items.flatMap((i) => {
+      const r = schema.safeParse(i);
+      return r.success ? [r.data as z.infer<T>] : [];
+    }));
 const answerSchema = z.object({
-  roadmap: z.array(stepSchema).min(3).max(8),
-  resources: z.array(resourceSchema).max(14).default([]),
+  roadmap: each(stepSchema).pipe(z.array(z.any()).min(3)).transform((a) => a.slice(0, 8) as z.infer<typeof stepSchema>[]),
+  resources: each(resourceSchema).transform((a) => a.slice(0, 14)),
 });
 
 const youtubeSearch = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -147,7 +162,9 @@ async function verify(r: z.infer<typeof resourceSchema>): Promise<LearningResour
   }
 }
 
-function extractJson(text: string): unknown {
+function extractJson(raw: string): unknown {
+  // Web-search answers carry citation markers like 【3†L1-L4】; they are not JSON.
+  const text = raw.replace(/【[^】]*】/g, "").replace(/```(?:json)?/gi, "");
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("No JSON in the answer");
@@ -175,13 +192,13 @@ Resources${search ? " (only links you actually found in your search results)" : 
           { role: "user", content: prompt },
         ],
         ...(search
-          ? { tools: [{ type: "browser_search" }], tool_choice: "required", reasoning_effort: "medium" }
+          ? { tools: [{ type: "browser_search" }], tool_choice: "required", reasoning_effort: "low", max_completion_tokens: 4096 }
           : { response_format: { type: "json_object" }, reasoning_effort: "low" }),
       }),
     },
-    search ? 45_000 : 15_000,
+    search ? 55_000 : 25_000,
   );
-  if (!res.ok) throw new Error(`Groq responded ${res.status}`);
+  if (!res.ok) throw new Error(`Groq responded ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   return answerSchema.parse(extractJson(data.choices?.[0]?.message?.content ?? ""));
 }
@@ -199,16 +216,22 @@ function templateRoadmap(skill: string): RoadmapStep[] {
 async function build(skill: string, level: string): Promise<LearningPathData> {
   let answer: z.infer<typeof answerSchema> | null = null;
   let searched = false;
+  const problems: string[] = [];
+  if (!config.groqApiKey) problems.push("GROQ_API_KEY is not set");
   if (config.groqApiKey) {
     try {
       answer = await askGroq(skill, level, true);
       searched = true;
     } catch (err) {
-      console.warn(`Learning path web search failed for ${skill}:`, (err as Error).message);
+      const why = err instanceof Error ? (err.name === "AbortError" ? "timed out" : err.message) : String(err);
+      problems.push(`web search: ${why}`.slice(0, 400));
+      console.warn(`Learning path web search failed for ${skill}:`, why);
       try {
         answer = await askGroq(skill, level, false);
       } catch (err2) {
-        console.warn(`Learning path roadmap failed for ${skill}:`, (err2 as Error).message);
+        const why2 = err2 instanceof Error ? (err2.name === "AbortError" ? "timed out" : err2.message) : String(err2);
+        problems.push(`roadmap: ${why2}`.slice(0, 400));
+        console.warn(`Learning path roadmap failed for ${skill}:`, why2);
       }
     }
   }
@@ -242,7 +265,9 @@ async function build(skill: string, level: string): Promise<LearningPathData> {
     source: "YouTube search",
   });
 
-  return { roadmap: answer?.roadmap ?? templateRoadmap(skill), resources: checked, searched: searched && checked.some((r) => r.thumbnail) };
+  const hasVideos = checked.some((r) => r.thumbnail);
+  if (searched && !hasVideos) problems.push("web search found no YouTube video that passed the check");
+  return { v: CACHE_VERSION, roadmap: answer?.roadmap ?? templateRoadmap(skill), resources: checked, searched: searched && hasVideos, problems };
 }
 
 export async function getLearningPath(skillId: number, level: string) {
@@ -250,7 +275,7 @@ export async function getLearningPath(skillId: number, level: string) {
   if (!skill) return null;
   const cached = await db.learningPaths().findOneBy({ skillId, level });
   const maxAge = cached?.data.searched ? CACHE_MS : FALLBACK_CACHE_MS;
-  if (cached && Date.now() - new Date(cached.createdAt).getTime() < maxAge) {
+  if (cached && cached.data.v === CACHE_VERSION && Date.now() - new Date(cached.createdAt).getTime() < maxAge) {
     return { skill, level, ...cached.data, cachedAt: cached.createdAt };
   }
   const data = await build(skill.name, level);
@@ -259,4 +284,4 @@ export async function getLearningPath(skillId: number, level: string) {
 }
 
 /** Exposed for tests. */
-export const _internal = { build, verify, youtubeTarget, extractJson };
+export const _internal = { build, verify, youtubeTarget, extractJson, answerSchema };

@@ -24,6 +24,10 @@ export interface LearningPathData {
   resources: LearningResource[];
   /** True when Groq searched the web; false when we fell back to curated links. */
   searched: boolean;
+  /** Cache format version. */
+  v?: number;
+  /** Why web search or the roadmap fell back, for debugging. */
+  problems?: string[];
 }
 
 /** One cached learning path per skill and starting level. */
