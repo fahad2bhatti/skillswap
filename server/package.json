@@ -2,6 +2,7 @@
   "name": "skillswap-server",
   "version": "1.0.0",
   "private": true,
+  "type": "commonjs",
   "description": "SkillSwap API: Splitwise for skills",
   "main": "dist/index.js",
   "scripts": {

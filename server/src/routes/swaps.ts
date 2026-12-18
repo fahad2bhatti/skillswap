@@ -11,8 +11,7 @@ import {
   confirmSession,
   loadSwapFor,
   logSession,
-  onAccepted,
-  onRequestCreated,
+  advanceBots,
   progress,
   regeneratePlan,
   signSwap,
@@ -43,6 +42,7 @@ swapsRouter.get(
   "/swaps",
   asyncHandler(async (req, res) => {
     const me = userId(req);
+    await advanceBots(me);
     const swaps = await db.swaps().find({
       where: [{ requesterId: me }, { receiverId: me }],
       relations: { requester: true, receiver: true },
@@ -83,7 +83,6 @@ swapsRouter.post(
       }),
     );
     const swap = await loadSwapFor(me, saved.id);
-    void onRequestCreated(swap);
     res.status(201).json(swapView(swap, me));
   }),
 );
@@ -93,6 +92,7 @@ swapsRouter.get(
   asyncHandler(async (req, res) => {
     const me = userId(req);
     const { id } = parse(uuidParam, req.params);
+    await advanceBots(me);
     const swap = await loadSwapFor(me, id);
     const p = await progress(swap);
     const iAmRequester = swap.requesterId === me;
@@ -129,7 +129,6 @@ swapsRouter.post(
     const swap = await loadSwapFor(me, parse(uuidParam, req.params).id);
     if (swap.receiverId !== me) throw forbidden("Only the person who received the request can accept it.");
     const accepted = await acceptSwap(swap);
-    void onAccepted(accepted);
     res.json(swapView(accepted, me));
   }),
 );
@@ -168,7 +167,6 @@ swapsRouter.post(
   asyncHandler(async (req, res) => {
     const me = userId(req);
     const swap = await regeneratePlan(await loadSwapFor(me, parse(uuidParam, req.params).id));
-    void onAccepted(swap);
     res.json(swapView(swap, me));
   }),
 );

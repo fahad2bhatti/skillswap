@@ -1,3 +1,4 @@
+import { In } from "typeorm";
 import { db } from "../data-source";
 import type { Session } from "../entities/Session";
 import type { Swap } from "../entities/Swap";
@@ -65,7 +66,6 @@ export async function signSwap(swap: Swap, userId: string): Promise<Swap> {
   }
   if (swap.requesterSignedAt && swap.receiverSignedAt) swap.status = "active";
   await db.swaps().save(swap);
-  if (swap.status === "active") void onActivated(swap);
   return swap;
 }
 
@@ -101,7 +101,6 @@ export async function logSession(
     status: "logged",
   });
   await db.sessions().save(session);
-  void onSessionLogged(session);
   return session;
 }
 
@@ -114,7 +113,6 @@ export async function confirmSession(sessionId: string, userId: string): Promise
   session.confirmedAt = new Date();
   await db.sessions().save(session);
   await checkCompletion(session.swapId);
-  void onSessionConfirmed(session);
   return session;
 }
 
@@ -199,63 +197,71 @@ export async function assertCanRequest(requesterId: string, receiverId: string, 
 
 // ---------------------------------------------------------------------------
 // Demo partners: bots answer on their own so a judge can finish a swap alone.
+// They act when the app next asks about the swap (the client polls every 3 s
+// while it waits on a bot), not on a timer, so this also works on serverless
+// hosts where nothing runs after the response is sent.
 // ---------------------------------------------------------------------------
 
-function later(task: () => Promise<unknown>) {
-  setTimeout(() => {
-    task().catch((err) => console.warn("Demo partner step failed:", (err as Error).message));
-  }, BOT_DELAY_MS);
-}
-
-async function isBot(userId: string) {
-  return Boolean((await db.users().findOneBy({ id: userId }))?.isBot);
-}
+const BOT_WAIT_MS = 2000;
+const waited = (since: Date | null | undefined) => !since || Date.now() - new Date(since).getTime() >= BOT_WAIT_MS;
 
 async function fullSwap(id: string) {
   return db.swaps().findOneOrFail({ where: { id }, relations: { requester: true, receiver: true } });
 }
 
-export async function onRequestCreated(swap: Swap) {
-  if (!(await isBot(swap.receiverId))) return;
-  later(async () => {
-    const fresh = await fullSwap(swap.id);
-    if (fresh.status !== "pending") return;
-    const accepted = await acceptSwap(fresh);
-    await signSwap(accepted, accepted.receiverId);
-  });
-}
+async function advanceSwap(start: Swap, botIds: string[]) {
+  let swap = start;
 
-/** After a plan is (re)made, any bot in the swap signs it. */
-export async function onAccepted(swap: Swap) {
-  for (const id of [swap.requesterId, swap.receiverId]) {
-    if (!(await isBot(id))) continue;
-    later(async () => {
-      const fresh = await fullSwap(swap.id);
-      const signed = id === fresh.requesterId ? fresh.requesterSignedAt : fresh.receiverSignedAt;
-      if (fresh.status === "accepted" && !signed) await signSwap(fresh, id);
-    });
+  // A bot that received a request accepts it (the plan is written here).
+  if (swap.status === "pending" && botIds.includes(swap.receiverId) && waited(swap.createdAt)) {
+    swap = await acceptSwap(swap);
+    return; // sign on the next poll, so the "accepted" step is visible
+  }
+
+  // Bots sign a contract once it has been on screen for a moment.
+  if (swap.status === "accepted" && waited(swap.updatedAt)) {
+    for (const id of botIds) {
+      const signed = id === swap.requesterId ? swap.requesterSignedAt : swap.receiverSignedAt;
+      if (!signed && swap.status === "accepted") swap = await signSwap(swap, id);
+    }
+    return;
+  }
+
+  if (swap.status !== "active") return;
+  const sessions = await db.sessions().find({ where: { swapId: swap.id }, order: { number: "ASC" } });
+
+  for (const id of botIds) {
+    // Confirm what the human taught them.
+    for (const s of sessions) {
+      if (s.learnerId === id && s.status === "logged" && waited(s.createdAt)) await confirmSession(s.id, id);
+    }
+    // Teach their next session once the last one was confirmed.
+    const taught = sessions.filter((s) => s.teacherId === id);
+    if (taught.some((s) => s.status === "logged") || taught.length >= swap.sessionsEach) continue;
+    const since = taught.length ? taught[taught.length - 1]!.confirmedAt : swap.updatedAt;
+    if (!waited(since)) continue;
+    const fresh = await fullSwap(swap.id);
+    if (fresh.status === "active") await logSession(fresh, id, {});
   }
 }
 
-async function onActivated(swap: Swap) {
-  for (const id of [swap.requesterId, swap.receiverId]) {
-    if (await isBot(id)) {
-      later(async () => logSession(await fullSwap(swap.id), id, {}));
+/** Moves every swap between this user and a demo partner one step forward, if it is the bot's turn. */
+export async function advanceBots(userId: string) {
+  const open = await db.swaps().find({
+    where: [
+      { requesterId: userId, status: In(["pending", "accepted", "active"]) },
+      { receiverId: userId, status: In(["pending", "accepted", "active"]) },
+    ],
+    relations: { requester: true, receiver: true },
+  });
+  for (const swap of open) {
+    const botIds = [swap.requester, swap.receiver].filter((u) => u?.isBot).map((u) => u.id);
+    if (botIds.length === 0) continue;
+    try {
+      await advanceSwap(swap, botIds);
+    } catch (err) {
+      // Another poll may have done the same step a moment earlier; that's fine.
+      console.warn("Demo partner step skipped:", (err as Error).message);
     }
   }
-}
-
-async function onSessionLogged(session: Session) {
-  if (!(await isBot(session.learnerId))) return;
-  later(() => confirmSession(session.id, session.learnerId));
-}
-
-async function onSessionConfirmed(session: Session) {
-  if (!(await isBot(session.teacherId))) return;
-  later(async () => {
-    const swap = await fullSwap(session.swapId);
-    if (swap.status !== "active") return;
-    const taught = await db.sessions().countBy({ swapId: swap.id, teacherId: session.teacherId });
-    if (taught < swap.sessionsEach) await logSession(swap, session.teacherId, {});
-  });
 }

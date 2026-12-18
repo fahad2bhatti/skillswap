@@ -46,7 +46,8 @@ Execution is the biggest: **fewer features, zero bugs.** Target category: "In th
 
 ```
 server/src/
-  index.ts            Express app, CORS, rate limits, routes
+  index.ts            entry: exports the app (Vercel) or listens on PORT (laptop/Render)
+  createApp.ts        Express app, CORS, rate limits, routes, ready() DB gate
   config.ts           env vars
   data-source.ts      TypeORM + repositories (db.users(), db.swaps(), …)
   seed.ts             wipes DB, seeds 42 skills, 30 Pakistani users (6 demo partners), past swaps + reviews
@@ -185,13 +186,14 @@ npm run dev               # http://localhost:5173
 ```
 If the client shows a blank page after dependencies change: stop it, `rm -rf node_modules/.vite`, `npm run dev`.
 
-## Deploy
-- **Neon**: create a project, copy the connection string (`postgresql://…?sslmode=require`).
-- **Seed Neon from the laptop** (Render's free plan has no shell): `cd server && DATABASE_URL='<neon url>' DB_SSL=true npm run seed`.
-- **Render**: Dashboard → New → **Blueprint** → this repo. `render.yaml` sets root `server`, build `npm install --include=dev && npm run build` (NODE_ENV=production would skip TypeScript otherwise), start `npm start`, health check `/api/health`, and generates `JWT_SECRET`. Fill in `DATABASE_URL`, `CLIENT_ORIGIN` (exact Vercel URL, no trailing slash) and `GROQ_API_KEY`.
-- **Vercel**: import the repo, root directory `client`, framework Vite, env `VITE_API_URL=https://<render-service>.onrender.com/api`. `client/vercel.json` already rewrites every route to `index.html`.
-- After Vercel gives the final URL, put it in Render's `CLIENT_ORIGIN` and redeploy Render.
-- **Keep it awake**: free Render services sleep after 15 minutes and take about a minute to wake. Add a free uptime monitor (UptimeRobot or cron-job.org) hitting `https://<render-service>.onrender.com/api/health` every 10 minutes during judging.
+## Deploy (Vercel for both, no card needed)
+- **Neon**: create a project and copy the **pooled** connection string (host contains `-pooler`).
+- **Seed Neon from the laptop** (also creates/updates tables): `cd server && DATABASE_URL='<neon url>' DB_SSL=true npm run seed`. Re-run it after any entity change, because production runs with `DB_SYNC=false`.
+- **Backend on Vercel** (project root `server`, framework Express, detected automatically): Vercel picks `src/index.ts` because it imports `express`; that file `export =`s the app and only calls `listen()` when `VERCEL` is not set. `createApp.ts` holds the app; every `/api` request first awaits `ready()` (one DB connection per instance, pool max 5). Env: `DATABASE_URL`, `DB_SSL=true`, `DB_SYNC=false`, `JWT_SECRET` (`openssl rand -hex 32`), `CLIENT_ORIGIN` (exact frontend URL, no trailing slash), `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `NODE_ENV=production`.
+- **Frontend on Vercel** (project root `client`, framework Vite): env `VITE_API_URL=https://<backend>.vercel.app/api`. `client/vercel.json` rewrites every route to `index.html`.
+- After the frontend URL is final, set it as `CLIENT_ORIGIN` on the backend project and redeploy the backend.
+- **Demo partners don't use timers.** Nothing runs after a response on serverless, so `advanceBots(userId)` moves each bot swap one step when the user reads `/swaps`, `/swaps/:id` or `/dashboard` (the client polls every 3 s while waiting on a bot; bots wait 2 s after the last change).
+- `render.yaml` still works for Render (free plan may ask for a card): build `npm install --include=dev && npm run build`, start `npm start`.
 - **Groq**: `llama-3.3-70b-versatile` was shut down for free/developer tiers on 16 Aug 2026. Default model is `openai/gpt-oss-120b` (sent with `reasoning_effort: "low"`); a template plan is used if Groq fails.
 
 ## Timeline

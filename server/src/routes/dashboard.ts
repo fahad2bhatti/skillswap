@@ -6,7 +6,7 @@ import { asyncHandler, notFound, parse } from "../lib/http";
 import { requireAuth, userId } from "../middleware/auth";
 import { getLedger } from "../services/ledger";
 import { getUserStats } from "../services/stats";
-import { progress, swapView } from "../services/swaps";
+import { advanceBots, progress, swapView } from "../services/swaps";
 
 export const dashboardRouter = Router();
 
@@ -24,6 +24,7 @@ dashboardRouter.get(
   requireAuth,
   asyncHandler(async (req, res) => {
     const me = userId(req);
+    await advanceBots(me);
     const user = await db.users().findOneByOrFail({ id: me });
     const active = await db.swaps().find({
       where: [

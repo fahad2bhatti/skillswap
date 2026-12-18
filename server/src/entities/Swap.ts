@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Skill } from "./Skill";
 import { User } from "./User";
 
@@ -86,4 +86,8 @@ export class Swap {
 
   @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
+
+  /** Last status or signature change; demo partners wait a moment after it. */
+  @UpdateDateColumn({ type: "timestamptz" })
+  updatedAt: Date;
 }

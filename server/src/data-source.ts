@@ -14,6 +14,8 @@ export const AppDataSource = new DataSource({
   ssl: config.dbSsl ? { rejectUnauthorized: false } : false,
   synchronize: config.dbSync,
   logging: false,
+  // Serverless instances each open their own pool; keep it small so Neon's limit holds.
+  extra: { max: Number(process.env.DB_POOL_MAX ?? 5), connectionTimeoutMillis: 10_000, idleTimeoutMillis: 10_000 },
   entities: [User, Skill, UserSkill, Swap, Session, Review],
 });
 
