@@ -1,6 +1,6 @@
 import { ArrowLeftRight, BookOpenCheck, FileSignature, Scale, Users } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
-import { useRef, type PointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/Avatar'
 import { Logo } from '@/components/Logo'
@@ -11,6 +11,40 @@ import { SwapKnot } from '@/components/SwapKnot'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useTryDemo } from '@/features/auth/useAuth'
 import { burstFrom } from '@/lib/sparks'
+
+const SwapFilmPlayer = lazy(() => import('@/features/landing/SwapFilmPlayer'))
+
+/** Loads the Remotion player only when its section scrolls near the screen. */
+function SwapFilmSection() {
+  const ref = useRef<HTMLElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '200px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <section ref={ref} aria-labelledby="film-title" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="film-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
+          A whole swap in 12 seconds
+        </h2>
+        <p className="text-muted-foreground">Match, sign, learn, finish. This is what the demo account does, start to end.</p>
+      </div>
+      <div className="overflow-hidden rounded-[28px] border border-border bg-secondary shadow-[0_30px_60px_-30px_rgb(23_32_51/0.35)]">
+        <div className="aspect-video w-full">
+          {near && (
+            <Suspense fallback={null}>
+              <SwapFilmPlayer />
+            </Suspense>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 const STEPS = [
   { icon: Users, title: 'Match', text: 'Find someone who teaches what you want and wants what you teach.' },
@@ -179,6 +213,8 @@ export function LandingPage() {
             </motion.li>
           ))}
         </ol>
+
+        <SwapFilmSection />
       </div>
     </div>
   )
