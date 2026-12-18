@@ -105,7 +105,7 @@ function randomPerson(i: number): SeedUser {
 async function main() {
   await AppDataSource.initialize();
   console.log("Wiping tables…");
-  await AppDataSource.query(`TRUNCATE reviews, sessions, swaps, user_skills, users, skills RESTART IDENTITY CASCADE`);
+  await AppDataSource.query(`TRUNCATE learning_paths, reviews, sessions, swaps, user_skills, users, skills RESTART IDENTITY CASCADE`);
   await db.skills().insert(SKILL_CATALOG);
 
   const passwordHash = await bcrypt.hash("skillswap123", 10);

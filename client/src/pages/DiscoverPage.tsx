@@ -50,6 +50,7 @@ export function DiscoverPage() {
   const [kind, setKind] = useState<Kind>('all')
 
   const all = matches ?? []
+  const firstLearn = me?.skills.find((s) => s.type === 'learn')
   const skillOptions = [...new Set(all.flatMap((m) => m.theyTeach.map((s) => s.name)))].sort()
   const shown = all.filter(
     (m) =>
@@ -117,11 +118,18 @@ export function DiscoverPage() {
         <EmptyState
           icon={UsersRound}
           title="No matches yet"
-          text="Nobody teaches what you want or wants what you teach right now. Add more skills to widen the net."
+          text="Nobody teaches what you want or wants what you teach right now. Start learning on your own with an AI learning path, or add more skills to widen the net."
           action={
-            <Link to="/profile/skills" className={buttonVariants()}>
-              Edit my skills
-            </Link>
+            <div className="flex flex-wrap justify-center gap-2">
+              {firstLearn && (
+                <Link to={`/learn/${firstLearn.skillId}`} className={buttonVariants()}>
+                  Learning path for {firstLearn.name}
+                </Link>
+              )}
+              <Link to="/profile/skills" className={buttonVariants({ variant: 'outline' })}>
+                Edit my skills
+              </Link>
+            </div>
           }
         />
       ) : shown.length === 0 ? (

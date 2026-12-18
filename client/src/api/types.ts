@@ -207,3 +207,28 @@ export interface Certificate {
   sessionsEach: number
   people: { name: string; taught: string; learned: string }[]
 }
+
+export interface RoadmapStep {
+  title: string
+  goal: string
+  topics: string[]
+}
+
+export interface LearningResource {
+  title: string
+  url: string
+  type: 'video' | 'playlist' | 'docs' | 'course' | 'article'
+  why: string
+  source: string
+  thumbnail?: string
+}
+
+export interface LearningPath {
+  skill: Skill
+  level: SkillLevel
+  roadmap: RoadmapStep[]
+  resources: LearningResource[]
+  /** True when the AI searched the web; false when only official guides are shown. */
+  searched: boolean
+  cachedAt: string
+}

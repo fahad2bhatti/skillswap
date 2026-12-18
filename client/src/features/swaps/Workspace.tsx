@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { ArrowLeftRight, Award, Check, Clock, Star } from 'lucide-react'
+import { ArrowLeftRight, Award, Check, Clock, PlayCircle, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -90,6 +90,16 @@ export function PlanChecklist({ who, skill, steps, done }: { who: string; skill:
                   <span className="sr-only">{isDone ? ' (done)' : ' (not done yet)'}</span>
                 </span>
                 <span className="text-sm text-muted-foreground">{step.goal}</span>
+                <a
+                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${skill} ${step.title}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-0.5 flex w-fit items-center gap-1 text-sm font-semibold text-teach underline-offset-4 hover:underline focus-visible:underline"
+                >
+                  <PlayCircle className="size-4" aria-hidden />
+                  Videos
+                  <span className="sr-only">for {step.title} (opens YouTube in a new tab)</span>
+                </a>
               </span>
             </li>
           )

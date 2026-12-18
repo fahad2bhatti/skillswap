@@ -6,6 +6,7 @@ import { PageSkeleton } from '@/components/PageSkeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { ActiveSwaps } from '@/features/dashboard/ActiveSwaps'
 import { GoalProgress } from '@/features/dashboard/GoalProgress'
+import { LearnWhileYouWait } from '@/features/dashboard/LearnWhileYouWait'
 import { LedgerCard } from '@/features/dashboard/LedgerCard'
 import { NeedsYou } from '@/features/dashboard/NeedsYou'
 import { RecommendedMatches } from '@/features/dashboard/RecommendedMatches'
@@ -64,6 +65,9 @@ export function DashboardPage() {
         </motion.div>
         <motion.div {...rise(5)} className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
           <ActiveSwaps swaps={data.activeSwaps} />
+        </motion.div>
+        <motion.div {...rise(6)} className="order-7 empty:hidden lg:order-none lg:col-span-2">
+          <LearnWhileYouWait data={data} />
         </motion.div>
       </div>
     </div>
