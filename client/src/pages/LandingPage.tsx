@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BookOpenCheck, FileSignature, Scale, Users } from 'lucide-react'
+import { ArrowLeftRight, Award, BookOpenCheck, Bot, FileSignature, Scale, Sparkles, Users } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -45,6 +45,18 @@ function SwapFilmSection() {
     </section>
   )
 }
+
+const FEATURES = [
+  {
+    icon: Sparkles,
+    title: 'AI Learning Path',
+    text: 'No partner yet? AI searches the web for a roadmap, YouTube lessons and docs, and checks every link.',
+    tag: 'New',
+  },
+  { icon: Bot, title: 'AI session plan', text: 'Pick two skills and AI drafts a fair plan: who teaches what, session by session.' },
+  { icon: Scale, title: 'Skill Ledger', text: 'Every session is confirmed by both people, so the balance always shows who owes whom.' },
+  { icon: Award, title: 'Shareable certificate', text: 'Finish the swap and both of you get a real certificate with a link and a PDF.' },
+]
 
 const STEPS = [
   { icon: Users, title: 'Match', text: 'Find someone who teaches what you want and wants what you teach.' },
@@ -94,7 +106,16 @@ export function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: 'easeOut', delay: 0.15 }}
           >
-            <p className="w-fit rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-teach">Peer-to-peer skill exchange for developers</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="w-fit rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-teach">Peer-to-peer skill exchange for developers</p>
+              <a
+                href="#features"
+                className="group flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#22C3E6] via-[#7046D8] to-[#FF7A6B] px-3 py-1.5 text-sm font-bold text-white outline-none transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Sparkles className="size-4 transition-transform group-hover:rotate-12" aria-hidden />
+                New: AI Learning Path
+              </a>
+            </div>
             <h1 className="text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Trade skills.
               <br />
@@ -163,7 +184,7 @@ export function LandingPage() {
 
               <motion.div
                 style={{ x: nearX, y: nearY }}
-                className="absolute top-5 left-5 flex items-center gap-3 rounded-2xl border border-border bg-card/90 p-3 shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:top-8 sm:left-8"
+                className="absolute top-5 left-5 flex items-center gap-3 rounded-2xl border border-border bg-card/90 p-3 transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-xl shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:top-8 sm:left-8"
                 aria-hidden
               >
                 <Avatar name="Sara Ahmed" className="size-10" />
@@ -177,7 +198,7 @@ export function LandingPage() {
 
               <motion.div
                 style={{ x: farX, y: farY }}
-                className="absolute right-5 bottom-5 hidden w-[min(300px,calc(100%-40px))] sm:flex flex-col gap-3 rounded-2xl border border-border bg-card/90 p-4 shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:right-8 sm:bottom-8"
+                className="absolute right-5 bottom-5 hidden w-[min(300px,calc(100%-40px))] sm:flex flex-col gap-3 rounded-2xl border border-border bg-card/90 p-4 transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-xl shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:right-8 sm:bottom-8"
                 aria-hidden
               >
                 <div className="flex items-center gap-2">
@@ -199,9 +220,9 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: 'easeOut', delay: 0.45 + i * 0.08 }}
-              className="lift flex items-start gap-3 rounded-xl border border-border bg-card p-4"
+              className="spot spot-lift group flex items-start gap-3 rounded-xl border border-border bg-card p-4"
             >
-              <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-teach-bg text-teach">
+              <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-teach-bg text-teach transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="flex flex-col">
@@ -213,6 +234,36 @@ export function LandingPage() {
             </motion.li>
           ))}
         </ol>
+
+        <section id="features" aria-labelledby="features-title" className="flex scroll-mt-6 flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="features-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
+              What makes a swap fair
+            </h2>
+            <p className="text-muted-foreground">AI does the planning and the searching. The ledger does the bookkeeping. You do the learning.</p>
+          </div>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(({ icon: Icon, title, text, tag }) => (
+              <li
+                key={title}
+                className={`spot spot-lift group flex flex-col gap-3 rounded-2xl border p-5 ${
+                  tag ? 'border-transparent bg-[radial-gradient(120%_120%_at_0%_0%,#E8F6FA_0%,#EEE9FB_60%,#FDF0EC_100%)]' : 'border-border bg-card'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#22C3E6] to-[#7046D8] text-white transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  {tag && (
+                    <span className="rounded-full bg-gradient-to-r from-[#22C3E6] via-[#7046D8] to-[#FF7A6B] px-2.5 py-0.5 text-xs font-bold text-white">{tag}</span>
+                  )}
+                </div>
+                <span className="text-lg font-bold">{title}</span>
+                <span className="text-sm text-muted-foreground">{text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <SwapFilmSection />
       </div>

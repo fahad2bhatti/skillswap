@@ -39,6 +39,11 @@ export function Sidebar() {
               )}
             >
               {item.label}
+              {item.badge && (
+                <span className="ml-auto rounded-full bg-gradient-to-r from-[#22C3E6] via-[#7046D8] to-[#FF7A6B] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white">
+                  {item.badge}
+                </span>
+              )}
             </Link>
           )
         })}

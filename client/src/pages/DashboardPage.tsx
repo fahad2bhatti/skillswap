@@ -46,6 +46,10 @@ export function DashboardPage() {
         </Link>
       </header>
 
+      <motion.div {...rise(0)}>
+        <LearnWhileYouWait data={data} />
+      </motion.div>
+
       {/* Phones read top to bottom: what needs me, the ledger, progress, then the rest. */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <motion.div {...rise(0)} className="order-2 lg:order-none lg:col-start-1 lg:row-start-1">
@@ -65,9 +69,6 @@ export function DashboardPage() {
         </motion.div>
         <motion.div {...rise(5)} className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
           <ActiveSwaps swaps={data.activeSwaps} />
-        </motion.div>
-        <motion.div {...rise(6)} className="order-7 empty:hidden lg:order-none lg:col-span-2">
-          <LearnWhileYouWait data={data} />
         </motion.div>
       </div>
     </div>

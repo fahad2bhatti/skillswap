@@ -1,50 +1,57 @@
-import { ChevronRight, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMeQuery } from '@/api/authApi'
 import type { Dashboard } from '@/api/types'
-import { Card } from '@/components/Card'
 import { SkillLogo } from '@/components/SkillLogo'
 
-/** Skills I want to learn that no running swap is teaching me yet, each with an AI learning path. */
+/** Top-of-dashboard banner for the AI learning path, with the skills no swap is teaching me yet. */
 export function LearnWhileYouWait({ data }: { data: Dashboard }) {
   const { data: me } = useMeQuery()
   const covered = new Set(data.activeSwaps.map((s) => s.theyTeach.id))
   const waiting = (me?.skills ?? []).filter((s) => s.type === 'learn' && !covered.has(s.skillId))
-  if (waiting.length === 0) return null
 
   return (
-    <Card
-      title="Learn while you wait"
-      titleId="learn-wait-title"
-      action={
-        <span className="flex items-center gap-1 text-sm font-semibold text-teach">
-          <Sparkles className="size-4" aria-hidden />
-          AI + web
-        </span>
-      }
+    <section
+      aria-labelledby="learn-wait-title"
+      className="spot relative overflow-hidden rounded-[20px] border border-border bg-[radial-gradient(120%_140%_at_0%_0%,#E8F6FA_0%,#EEE9FB_55%,#FDF0EC_100%)] p-5 sm:p-6"
     >
-      <p className="text-sm text-muted-foreground">
-        No swap partner for these yet. Get a roadmap with videos and docs found on the web today, and start on your own.
-      </p>
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {waiting.map((s) => (
-          <li key={s.skillId}>
-            <Link
-              to={`/learn/${s.skillId}`}
-              className="lift flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="flex size-9 flex-none items-center justify-center rounded-lg bg-secondary">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-2">
+          <span className="flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#22C3E6] via-[#7046D8] to-[#FF7A6B] px-3 py-1 text-xs font-bold tracking-wide text-white">
+            <Sparkles className="size-3.5" aria-hidden />
+            NEW · AI LEARNING PATH
+          </span>
+          <h2 id="learn-wait-title" className="text-xl font-bold">
+            {waiting.length > 0 ? 'Learn while you wait for a partner' : 'Learn any skill with AI'}
+          </h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            AI searches the web for a roadmap, YouTube lessons and docs. Every link is checked before you see it.
+          </p>
+        </div>
+        <Link
+          to="/learn"
+          className="btn-shimmer inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Open AI Learning Path
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+      {waiting.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {waiting.map((s) => (
+            <li key={s.skillId}>
+              <Link
+                to={`/learn/${s.skillId}`}
+                className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/90 px-4 font-semibold outline-none transition hover:-translate-y-0.5 hover:border-input hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 <SkillLogo name={s.name} className="size-5" />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-semibold">{s.name}</span>
-                <span className="text-sm text-muted-foreground">Learning path</span>
-              </span>
-              <ChevronRight className="size-5 flex-none text-muted-foreground" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Card>
+                {s.name}
+                <span className="sr-only">: open learning path</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

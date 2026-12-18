@@ -23,6 +23,7 @@ const SetupTeachPage = lazy(() => import('@/pages/onboarding/SetupTeachPage').th
 const SignupPage = lazy(() => import('@/pages/SignupPage').then((m) => ({ default: m.SignupPage })))
 const SwapPage = lazy(() => import('@/pages/SwapPage').then((m) => ({ default: m.SwapPage })))
 const LearnPage = lazy(() => import('@/pages/LearnPage').then((m) => ({ default: m.LearnPage })))
+const LearnHubPage = lazy(() => import('@/pages/LearnHubPage').then((m) => ({ default: m.LearnHubPage })))
 const SwapsPage = lazy(() => import('@/pages/SwapsPage').then((m) => ({ default: m.SwapsPage })))
 
 export default function App() {
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/profile" element={<MyProfilePage />} />
             <Route path="/profile/skills" element={<MySkillsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/learn" element={<LearnHubPage />} />
             <Route path="/learn/:skillId" element={<LearnPage />} />
           </Route>
         </Route>

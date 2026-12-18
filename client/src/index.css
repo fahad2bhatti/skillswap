@@ -232,3 +232,44 @@
     print-color-adjust: exact;
   }
 }
+
+/* Spotlight: a glow and a lit border that follow the mouse. main.tsx sets --mx/--my. */
+.spot {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+}
+.spot::before,
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.spot::before {
+  z-index: -1;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgb(112 70 216 / 0.09), transparent 60%);
+}
+.spot::after {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #22c3e6, #7046d8 45%, transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (hover: hover) {
+  .spot:hover::before,
+  .spot:hover::after {
+    opacity: 1;
+  }
+  .spot-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 44px -24px rgb(23 32 51 / 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot-lift:hover { transform: none; }
+}

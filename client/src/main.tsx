@@ -7,6 +7,20 @@ import { store } from '@/app/store'
 import App from './App'
 import './index.css'
 
+// Cards with .spot get a soft glow that follows the mouse (see index.css).
+document.addEventListener(
+  'pointermove',
+  (e) => {
+    if (e.pointerType !== 'mouse') return
+    const el = (e.target as Element | null)?.closest?.<HTMLElement>('.spot')
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    el.style.setProperty('--my', `${e.clientY - r.top}px`)
+  },
+  { passive: true },
+)
+
 const desktop = window.matchMedia('(min-width: 1024px)') // same breakpoint as the sidebar (lg)
 const subscribe = (cb: () => void) => (desktop.addEventListener('change', cb), () => desktop.removeEventListener('change', cb))
 // Below lg the 68px tab bar sits at the bottom, so toasts float 12px above it.
