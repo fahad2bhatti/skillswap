@@ -311,6 +311,9 @@ export interface SkillQuizView {
 
 export interface SkillQuizResult {
   skill: { id: number; name: string }
+  level: SkillLevel
+  /** False when the skill isn't in my teach list yet. */
+  teaches: boolean
   score: number
   total: number
   pass: number

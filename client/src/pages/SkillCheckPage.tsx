@@ -1,12 +1,13 @@
-import { BadgeCheck, Bot, Check, Clock, RotateCcw, ShieldCheck, Timer, X } from 'lucide-react'
+import { BadgeCheck, Bot, Check, Clock, Plus, RotateCcw, Search, ShieldCheck, Timer, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useMeQuery } from '@/api/authApi'
 import { errorMessage } from '@/api/baseApi'
+import { useSkillsQuery, useUpdateSkillsMutation } from '@/api/profileApi'
 import { useStartSkillCheckMutation, useSubmitSkillCheckMutation } from '@/api/skillCheckApi'
-import type { SkillQuizResult, SkillQuizView } from '@/api/types'
+import type { SkillLevel, SkillQuizResult, SkillQuizView } from '@/api/types'
 import { PageHeader } from '@/components/PageHeader'
 import { SkillLogo } from '@/components/SkillLogo'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -140,6 +141,31 @@ function Quiz({ quiz, onDone }: { quiz: SkillQuizView; onDone: (r: SkillQuizResu
   )
 }
 
+/** Passed a skill you don't list yet: one click adds it to "Can teach", so the badge shows. */
+function AddToTeach({ result }: { result: SkillQuizResult }) {
+  const { data: me } = useMeQuery()
+  const [update, { isLoading, isSuccess }] = useUpdateSkillsMutation()
+  if (!me || isSuccess) return isSuccess ? <span className="font-semibold text-success">Added. The badge is on your profile now.</span> : null
+  const add = async () => {
+    const keep = me.skills.filter((s) => s.skillId !== result.skill.id)
+    try {
+      await update({
+        teach: [...keep.filter((s) => s.type === 'teach').map((s) => ({ skillId: s.skillId, level: s.level })), { skillId: result.skill.id, level: result.level }],
+        learn: keep.filter((s) => s.type === 'learn').map((s) => ({ skillId: s.skillId, level: s.level })),
+      }).unwrap()
+      toast.success(`${result.skill.name} added to the skills you teach.`)
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+  return (
+    <Button onClick={add} disabled={isLoading}>
+      <Plus className="size-4" aria-hidden />
+      {isLoading ? 'Adding…' : `Add ${result.skill.name} to skills I teach`}
+    </Button>
+  )
+}
+
 function Result({ result, onRetry }: { result: SkillQuizResult; onRetry: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -161,11 +187,14 @@ function Result({ result, onRetry }: { result: SkillQuizResult; onRetry: () => v
         </p>
         <p className="max-w-md text-muted-foreground">
           {result.passed
-            ? 'The badge now shows on your profile and on match cards, and people who want this skill see you as verified.'
+            ? result.teaches
+              ? 'The badge now shows on your profile and on match cards, and people who want this skill see you as verified.'
+              : `You passed at ${result.level} level. Add ${result.skill.name} to the skills you teach and it shows with the Verified badge.`
             : `You need ${result.pass} right to get verified. Read the explanations below, then try again with new questions.`}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          {result.passed ? (
+          {result.passed && !result.teaches && <AddToTeach result={result} />}
+          {result.passed && result.teaches ? (
             <Link to="/profile" className={buttonVariants()}>
               See it on my profile
             </Link>
@@ -205,12 +234,21 @@ export function SkillCheckPage() {
   const [start, { isLoading, originalArgs }] = useStartSkillCheckMutation()
   const [quiz, setQuiz] = useState<SkillQuizView | null>(null)
   const [result, setResult] = useState<SkillQuizResult | null>(null)
+  const { data: allSkills = [] } = useSkillsQuery()
+  const [q, setQ] = useState('')
+  const [level, setLevel] = useState<SkillLevel>('intermediate')
   const teach = (me?.skills ?? []).filter((s) => s.type === 'teach')
+  const teachIds = new Set(teach.map((s) => s.skillId))
+  const others = useMemo(
+    () => allSkills.filter((s) => !teachIds.has(s.id) && s.name.toLowerCase().includes(q.trim().toLowerCase())),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allSkills, q, teach.length],
+  )
 
-  const begin = async (skillId: number) => {
+  const begin = async (skillId: number, pickedLevel?: SkillLevel) => {
     setResult(null)
     try {
-      setQuiz(await start({ skillId }).unwrap())
+      setQuiz(await start({ skillId, level: pickedLevel }).unwrap())
     } catch (err) {
       toast.error(errorMessage(err))
     }
@@ -219,12 +257,12 @@ export function SkillCheckPage() {
   // /skill-check?skill=12 starts that check straight away.
   const auto = Number(params.get('skill'))
   useEffect(() => {
-    if (auto && !quiz && !isLoading && teach.some((s) => s.skillId === auto)) {
+    if (auto && !quiz && !isLoading && me) {
       setParams({}, { replace: true })
       void begin(auto)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, teach.length])
+  }, [auto, me])
 
   return (
     <div className="flex flex-col gap-6">
@@ -281,6 +319,65 @@ export function SkillCheckPage() {
               </ul>
             )}
             {isLoading && <p className="text-sm text-muted-foreground" role="status">AI is writing 5 questions at your level. This takes a few seconds.</p>}
+          </section>
+
+          <section aria-labelledby="all-title" className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+              <div className="flex flex-col gap-1">
+                <h2 id="all-title" className="text-[17px] font-bold">
+                  Any other skill
+                </h2>
+                <p className="text-sm text-muted-foreground">Test yourself in any of the {allSkills.length} skills. Pass, and you can add it to the skills you teach with the badge.</p>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  Level
+                  <select
+                    value={level}
+                    onChange={(e) => setLevel(e.target.value as SkillLevel)}
+                    className="h-11 rounded-xl border border-border bg-card px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                  </select>
+                </label>
+                <label className="relative sm:w-64">
+                  <span className="sr-only">Search skills</span>
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                  <input
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="Search skills"
+                    className="h-11 w-full rounded-xl border border-border bg-card pr-3 pl-9 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </label>
+              </div>
+            </div>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {others.map((s) => {
+                const loading = isLoading && originalArgs?.skillId === s.id
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => begin(s.id, level)}
+                      className="spot spot-lift flex min-h-14 w-full items-center gap-3 rounded-xl border border-border bg-card px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    >
+                      <span className="flex size-9 flex-none items-center justify-center rounded-lg bg-secondary">
+                        <SkillLogo name={s.name} className="size-5" />
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-semibold">{s.name}</span>
+                        <span className="truncate text-sm text-muted-foreground">{loading ? 'AI is writing…' : 'Take the quiz'}</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            {others.length === 0 && <p className="text-muted-foreground">No skill matches “{q}”.</p>}
           </section>
         </>
       )}

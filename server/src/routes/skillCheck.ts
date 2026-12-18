@@ -21,8 +21,11 @@ skillCheckRouter.post(
   "/skill-checks",
   quizLimiter,
   asyncHandler(async (req, res) => {
-    const { skillId } = parse(z.object({ skillId: z.number().int().positive() }), req.body);
-    res.status(201).json(await startQuiz(userId(req), skillId));
+    const { skillId, level } = parse(
+      z.object({ skillId: z.number().int().positive(), level: z.enum(["beginner", "intermediate", "advanced"]).optional() }),
+      req.body,
+    );
+    res.status(201).json(await startQuiz(userId(req), skillId, level));
   }),
 );
 

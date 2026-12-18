@@ -1,10 +1,11 @@
 import type { QuizQuestion } from "../entities/SkillQuiz";
+import { QUIZ_BANK_ALL } from "./quizBankAll";
 
 /**
  * Hand-written questions for the demo account's teach skills, used only when the AI
  * can't write a quiz, so a judge can always try the Skill Check.
  */
-export const QUIZ_BANK: Record<string, QuizQuestion[]> = {
+const DEMO_BANK: Record<string, QuizQuestion[]> = {
   React: [
     { question: "What does calling a state setter from useState do?", options: ["Changes the variable right away in the current render", "Schedules a re-render with the new value", "Reloads the whole page", "Updates the DOM directly without rendering"], answer: 1, explanation: "Setting state queues a re-render; the new value shows up in the next render, not in the current one." },
     { question: "Why does React want a stable `key` on items in a list?", options: ["To style each item", "So it can match items between renders and keep their state", "To make the list sortable", "Keys are only needed for accessibility"], answer: 1, explanation: "Keys let React tell which item is which between renders, so state and DOM stay with the right item." },
@@ -27,3 +28,6 @@ export const QUIZ_BANK: Record<string, QuizQuestion[]> = {
     { question: "In Express, what does calling `next(err)` do?", options: ["Ends the process", "Skips to the error-handling middleware", "Sends a 200 response", "Restarts the route"], answer: 1, explanation: "Passing an error to next() jumps to middleware with the (err, req, res, next) signature." },
   ],
 };
+
+/** Every skill in the catalog has backup questions; the demo skills keep their own set. */
+export const QUIZ_BANK: Record<string, QuizQuestion[]> = { ...QUIZ_BANK_ALL, ...DEMO_BANK };

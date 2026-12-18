@@ -3,6 +3,7 @@ import { In } from "typeorm";
 import { config } from "../config";
 import { db } from "../data-source";
 import type { QuizQuestion, SkillQuiz } from "../entities/SkillQuiz";
+import type { SkillLevel } from "../entities/UserSkill";
 import { badRequest, conflict, HttpError, notFound } from "../lib/http";
 import { QUIZ_BANK } from "./quizBank";
 
@@ -155,10 +156,13 @@ export const publicQuiz = (quiz: SkillQuiz, skillName: string) => ({
   questions: quiz.questions.map((q) => ({ question: q.question, options: q.options })),
 });
 
-export async function startQuiz(userId: string, skillId: number) {
-  const teaches = await db.userSkills().findOne({ where: { userId, skillId, type: "teach" } });
-  if (!teaches) throw badRequest("Add this skill to your 'Can teach' list first.");
-  const skill = teaches.skill;
+export async function startQuiz(userId: string, skillId: number, chosenLevel?: SkillLevel) {
+  const skill = await db.skills().findOneBy({ id: skillId });
+  if (!skill) throw notFound("Skill");
+  // Teach skills are checked at the level you claim; anything else at the level you pick.
+  const mine = await db.userSkills().findOne({ where: { userId, skillId } });
+  const level: SkillLevel = mine?.type === "teach" ? mine.level : (chosenLevel ?? (mine?.type === "learn" ? "beginner" : "intermediate"));
+  const teaches = { level, skill };
 
   let questions: QuizQuestion[] | null = null;
   let source: "ai" | "bank" = "ai";
@@ -198,8 +202,12 @@ export async function submitQuiz(userId: string, quizId: string, answers: number
     );
   }
   const skill = await db.skills().findOneBy({ id: quiz.skillId });
+  const teach = await db.userSkills().findOne({ where: { userId, skillId: quiz.skillId, type: "teach" } });
   return {
     skill: { id: quiz.skillId, name: skill?.name ?? "" },
+    level: quiz.level,
+    /** False when the skill isn't in the user's teach list yet: the badge shows once it is. */
+    teaches: Boolean(teach),
     score,
     total: quiz.questions.length,
     pass: PASS,
