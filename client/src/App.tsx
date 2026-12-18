@@ -24,6 +24,7 @@ const SignupPage = lazy(() => import('@/pages/SignupPage').then((m) => ({ defaul
 const SwapPage = lazy(() => import('@/pages/SwapPage').then((m) => ({ default: m.SwapPage })))
 const LearnPage = lazy(() => import('@/pages/LearnPage').then((m) => ({ default: m.LearnPage })))
 const LearnHubPage = lazy(() => import('@/pages/LearnHubPage').then((m) => ({ default: m.LearnHubPage })))
+const CirclePage = lazy(() => import('@/pages/CirclePage').then((m) => ({ default: m.CirclePage })))
 const SwapsPage = lazy(() => import('@/pages/SwapsPage').then((m) => ({ default: m.SwapsPage })))
 
 export default function App() {
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/profile/skills" element={<MySkillsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/learn" element={<LearnHubPage />} />
+            <Route path="/circles/:id" element={<CirclePage />} />
             <Route path="/learn/:skillId" element={<LearnPage />} />
           </Route>
         </Route>

@@ -15,7 +15,7 @@ export function LearnWhileYouWait({ data }: { data: Dashboard }) {
       aria-labelledby="learn-wait-title"
       className="spot relative overflow-hidden rounded-[20px] border border-border bg-[radial-gradient(120%_140%_at_0%_0%,#E8F6FA_0%,#EEE9FB_55%,#FDF0EC_100%)] p-5 sm:p-6"
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
           <span className="flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#22C3E6] via-[#7046D8] to-[#FF7A6B] px-3 py-1 text-xs font-bold tracking-wide text-white">
             <Sparkles className="size-3.5" aria-hidden />

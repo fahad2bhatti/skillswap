@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { ActiveSwaps } from '@/features/dashboard/ActiveSwaps'
 import { GoalProgress } from '@/features/dashboard/GoalProgress'
 import { LearnWhileYouWait } from '@/features/dashboard/LearnWhileYouWait'
+import { CircleBanner } from '@/features/circles/CircleBanner'
 import { LedgerCard } from '@/features/dashboard/LedgerCard'
 import { NeedsYou } from '@/features/dashboard/NeedsYou'
 import { RecommendedMatches } from '@/features/dashboard/RecommendedMatches'
@@ -46,7 +47,8 @@ export function DashboardPage() {
         </Link>
       </header>
 
-      <motion.div {...rise(0)}>
+      <motion.div {...rise(0)} className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>:only-child]:col-span-2">
+        <CircleBanner />
         <LearnWhileYouWait data={data} />
       </motion.div>
 

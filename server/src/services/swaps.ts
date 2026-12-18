@@ -4,6 +4,7 @@ import type { Session } from "../entities/Session";
 import type { Swap } from "../entities/Swap";
 import type { User } from "../entities/User";
 import { badRequest, conflict, forbidden, notFound } from "../lib/http";
+import { checkCircleCompletion } from "./circleProgress";
 import { generatePlan } from "./plan";
 
 const BOT_DELAY_MS = 2500;
@@ -112,7 +113,8 @@ export async function confirmSession(sessionId: string, userId: string): Promise
   session.status = "confirmed";
   session.confirmedAt = new Date();
   await db.sessions().save(session);
-  await checkCompletion(session.swapId);
+  if (session.swapId) await checkCompletion(session.swapId);
+  if (session.circleId) await checkCircleCompletion(session.circleId);
   return session;
 }
 

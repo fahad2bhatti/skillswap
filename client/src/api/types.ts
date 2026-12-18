@@ -105,6 +105,8 @@ export interface LedgerEntry {
   given: number
   received: number
   balance: number
+  /** A swap circle: the balance is with the group. */
+  circle?: boolean
 }
 
 export interface Ledger {
@@ -232,3 +234,63 @@ export interface LearningPath {
   searched: boolean
   cachedAt: string
 }
+
+export interface SkillRefLite {
+  id: number
+  name: string
+}
+
+export interface CircleSuggestion {
+  key: string
+  score: number
+  /** Teaching order: members[0] (me) teaches members[1], who teaches members[2], who teaches me. */
+  members: { id: string; name: string; university: string; isBot: boolean; teaches: SkillRefLite; learns: SkillRefLite }[]
+  onlyWay: boolean
+  why: string
+}
+
+export type CircleStatus = 'proposed' | 'active' | 'completed' | 'declined'
+
+export interface CircleMemberView {
+  id: string
+  name: string
+  university: string
+  isBot: boolean
+  isMe: boolean
+  signed: boolean
+  teaches: SkillRefLite
+  teachesTo: { id: string; name: string }
+  given: number
+  received: number
+  balance: number
+  plan: { title: string; goal: string }[]
+}
+
+export interface CircleSessionView {
+  id: string
+  number: number
+  topic: string
+  status: 'logged' | 'confirmed'
+  confirmedAt: string | null
+  createdAt: string
+  teacherId: string
+  learnerId: string
+  iTaught: boolean
+  canConfirm: boolean
+}
+
+export interface CircleView {
+  id: string
+  status: CircleStatus
+  sessionsEach: number
+  planSource: 'ai' | 'template' | null
+  percent: number
+  meetUrl: string | null
+  completedAt: string | null
+  createdAt: string
+  myIndex: number
+  members: CircleMemberView[]
+  sessions: CircleSessionView[]
+}
+
+export type CircleListItem = Omit<CircleView, 'sessions'> & { waitingForMe: number }

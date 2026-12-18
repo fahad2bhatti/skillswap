@@ -9,6 +9,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MyCircles } from '@/features/circles/CircleSection'
 import { SwapCard } from '@/features/swaps/SwapCard'
 import { cn } from '@/lib/utils'
 
@@ -33,6 +34,8 @@ export function SwapsPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Swaps" subtitle="Requests, contracts and swaps in progress." />
+
+      <MyCircles />
 
       <div role="tablist" aria-label="Swap lists" className="flex gap-1.5 overflow-x-auto pb-1 sm:gap-2">
         {TABS.map((t) => (

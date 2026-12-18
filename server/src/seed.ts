@@ -43,6 +43,10 @@ const PEOPLE: SeedUser[] = [
     bio: "Laravel freelancer on Fiverr. Want to move to Node.",
     skills: [["PHP", "teach", "advanced"], ["Laravel", "teach", "advanced"], ["Freelancing", "teach", "advanced"],
              ["Node.js", "learn", "beginner"], ["Docker", "learn", "beginner"]] },
+  { name: "Mehwish Iqbal", email: DEMO_PARTNERS.mehwish, university: "PUCIT", city: "Lahore", isBot: true,
+    bio: "Android developer at a fintech startup. Kotlin all day, want to design my own screens.",
+    skills: [["Kotlin", "teach", "advanced"], ["Swift", "teach", "intermediate"],
+             ["Figma", "learn", "beginner"], ["UI/UX Design", "learn", "beginner"]] },
   { name: "Zainab Hussain", email: "zainab.hussain@skillswap.pk", university: "IBA", city: "Karachi", isBot: true,
     bio: "Product designer. Learning to code what I design.",
     skills: [["UI/UX Design", "teach", "advanced"], ["Figma", "teach", "advanced"],
@@ -105,7 +109,7 @@ function randomPerson(i: number): SeedUser {
 async function main() {
   await AppDataSource.initialize();
   console.log("Wiping tables…");
-  await AppDataSource.query(`TRUNCATE learning_paths, reviews, sessions, swaps, user_skills, users, skills RESTART IDENTITY CASCADE`);
+  await AppDataSource.query(`TRUNCATE circles, learning_paths, reviews, sessions, swaps, user_skills, users, skills RESTART IDENTITY CASCADE`);
   await db.skills().insert(SKILL_CATALOG);
 
   const passwordHash = await bcrypt.hash("skillswap123", 10);

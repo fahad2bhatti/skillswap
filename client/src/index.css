@@ -284,3 +284,12 @@
 @media (prefers-reduced-motion: reduce) {
   .orbit-pop { animation: none; }
 }
+
+/* Swap circle halo. */
+.circle-spin {
+  transform-origin: 200px 200px;
+  animation: circle-spin 40s linear infinite;
+}
+@keyframes circle-spin {
+  to { transform: rotate(360deg); }
+}

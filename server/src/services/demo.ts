@@ -11,6 +11,8 @@ export const DEMO_PARTNERS = {
   sara: "sara.ahmed@skillswap.pk",
   hamza: "hamza.khan@skillswap.pk",
   ayesha: "ayesha.malik@skillswap.pk",
+  /** Teaches Kotlin but wants nothing the guest teaches: only a swap circle works. */
+  mehwish: "mehwish.iqbal@skillswap.pk",
 };
 
 export async function ensureCatalog() {
@@ -69,6 +71,7 @@ export async function createDemoGuest() {
     ["Flutter", "learn", "beginner"],
     ["Python", "learn", "beginner"],
     ["Docker", "learn", "beginner"],
+    ["Kotlin", "learn", "beginner"],
   ]);
 
   const partners = await db.users().findBy({ email: In(Object.values(DEMO_PARTNERS)) });

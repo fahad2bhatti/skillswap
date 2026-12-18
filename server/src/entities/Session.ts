@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Circle } from "./Circle";
 import { Swap } from "./Swap";
 
 /**
@@ -11,12 +12,21 @@ export class Session {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: "uuid" })
-  swapId: string;
+  /** Set for a two-person swap; null for a circle session. */
+  @Column({ type: "uuid", nullable: true })
+  swapId: string | null;
 
-  @ManyToOne(() => Swap, { onDelete: "CASCADE" })
+  @ManyToOne(() => Swap, { onDelete: "CASCADE", nullable: true })
   @JoinColumn({ name: "swapId" })
-  swap: Swap;
+  swap: Swap | null;
+
+  /** Set for a session inside a swap circle. */
+  @Column({ type: "uuid", nullable: true })
+  circleId: string | null;
+
+  @ManyToOne(() => Circle, { onDelete: "CASCADE", nullable: true })
+  @JoinColumn({ name: "circleId" })
+  circle: Circle | null;
 
   @Column({ type: "uuid" })
   teacherId: string;

@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { config } from "./config";
+import { Circle } from "./entities/Circle";
 import { LearningPath } from "./entities/LearningPath";
 import { Review } from "./entities/Review";
 import { Session } from "./entities/Session";
@@ -17,7 +18,7 @@ export const AppDataSource = new DataSource({
   logging: false,
   // Serverless instances each open their own pool; keep it small so Neon's limit holds.
   extra: { max: Number(process.env.DB_POOL_MAX ?? 5), connectionTimeoutMillis: 10_000, idleTimeoutMillis: 10_000 },
-  entities: [User, Skill, UserSkill, Swap, Session, Review, LearningPath],
+  entities: [User, Skill, UserSkill, Swap, Session, Review, LearningPath, Circle],
 });
 
 export const db = {
@@ -28,4 +29,5 @@ export const db = {
   sessions: () => AppDataSource.getRepository(Session),
   reviews: () => AppDataSource.getRepository(Review),
   learningPaths: () => AppDataSource.getRepository(LearningPath),
+  circles: () => AppDataSource.getRepository(Circle),
 };

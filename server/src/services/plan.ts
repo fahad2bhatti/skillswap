@@ -94,3 +94,50 @@ export async function generatePlan(input: PlanInput): Promise<{ plan: SwapPlan; 
     source: "template",
   };
 }
+
+export interface CircleLeg {
+  teacher: string;
+  learner: string;
+  skill: string;
+  learnerLevel: string;
+}
+
+/** One Groq call plans every leg of a swap circle; plan[i] is what leg i's teacher covers. */
+export async function generateCirclePlan(legs: CircleLeg[], sessions: number): Promise<{ plan: PlanStep[][]; source: "ai" | "template" }> {
+  if (config.groqApiKey) {
+    const prompt = `${legs.length} developers swap skills in a circle: each one teaches the next.
+${legs.map((l, i) => `Leg ${i + 1}: ${l.teacher} teaches ${l.skill} to ${l.learner} (${l.learner}'s current level: ${l.learnerLevel}).`).join("\n")}
+Write a ${sessions}-session plan for every leg. Each session is about 60 minutes, online, and builds toward a small working project.
+Reply with JSON only, exactly this shape: {"legs":[[{"title":"...","goal":"..."}]]}
+"legs" has ${legs.length} lists in the order above, each with exactly ${sessions} items. Titles under 60 characters, goals one concrete sentence under 180 characters. No emoji.`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.groqApiKey}` },
+        body: JSON.stringify({
+          model: config.groqModel,
+          temperature: 0.4,
+          response_format: { type: "json_object" },
+          ...(config.groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+          messages: [
+            { role: "system", content: "You write short, practical session plans for peer mentoring. Output valid JSON only." },
+            { role: "user", content: prompt },
+          ],
+        }),
+      });
+      if (!res.ok) throw new Error(`Groq responded ${res.status}`);
+      const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const raw = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
+      const schema = z.object({ legs: z.array(z.array(stepSchema).length(sessions)).length(legs.length) });
+      return { plan: schema.parse(raw).legs, source: "ai" };
+    } catch (err) {
+      console.warn("Groq circle plan failed, using template:", (err as Error).message);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { plan: legs.map((l) => templatePlan(l.skill, sessions)), source: "template" };
+}

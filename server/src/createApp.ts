@@ -10,6 +10,7 @@ import { errorHandler } from "./lib/http";
 import { authRouter } from "./routes/auth";
 import { dashboardRouter } from "./routes/dashboard";
 import { learningRouter } from "./routes/learning";
+import { circlesRouter } from "./routes/circles";
 import { profileRouter } from "./routes/profile";
 import { swapsRouter } from "./routes/swaps";
 import { ensureCatalog } from "./services/demo";
@@ -60,6 +61,7 @@ app.use("/api/auth", authRouter);
 app.use("/api", profileRouter);
 app.use("/api", dashboardRouter);
 app.use("/api", learningRouter);
+app.use("/api", circlesRouter);
 app.use("/api", swapsRouter);
 
 app.use("/api", (_req, res) => {

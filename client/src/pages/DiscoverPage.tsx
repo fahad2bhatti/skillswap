@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { CircleSuggestions } from '@/features/circles/CircleSection'
 import { MatchCard } from '@/features/discover/MatchCard'
 import { staggerList } from '@/lib/motion'
 
@@ -70,6 +71,8 @@ export function DiscoverPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Discover matches" subtitle="Developers whose skills complement yours. Fit shows overlap, not a guarantee." />
+
+      <CircleSuggestions />
 
       <div role="group" aria-label="Filter matches" className="flex flex-wrap items-center gap-2">
         <Select id="f-skill" label="Skill they teach" value={skill} onChange={setSkill}>
