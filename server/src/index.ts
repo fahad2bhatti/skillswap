@@ -21,8 +21,8 @@ app.use(
   cors({
     origin(origin, cb) {
       // Allow same-origin tools (curl, health checks) and listed frontends.
-      if (!origin || config.clientOrigins.includes(origin)) return cb(null, true);
-      cb(new Error(`Origin ${origin} is not allowed`));
+      // Unknown sites get no CORS headers, so the browser blocks them (no 500).
+      cb(null, !origin || config.clientOrigins.includes(origin));
     },
   }),
 );

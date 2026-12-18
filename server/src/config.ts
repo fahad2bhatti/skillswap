@@ -19,7 +19,8 @@ export const config = {
     .map((o) => o.trim())
     .filter(Boolean),
   groqApiKey: process.env.GROQ_API_KEY ?? "",
-  groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+  // llama-3.3-70b-versatile was shut down on Groq in Aug 2026; gpt-oss-120b is its recommended replacement.
+  groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   isProd,
 };
 

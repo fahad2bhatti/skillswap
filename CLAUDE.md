@@ -186,9 +186,13 @@ npm run dev               # http://localhost:5173
 If the client shows a blank page after dependencies change: stop it, `rm -rf node_modules/.vite`, `npm run dev`.
 
 ## Deploy
-- **Neon**: create DB, copy the connection string.
-- **Render** (Web Service, root `server`): build `npm install && npm run build`, start `npm start`, env: `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET`, `CLIENT_ORIGIN=<vercel url>`, `GROQ_API_KEY`, `NODE_ENV=production`. Seed once from the Render shell: `npm run seed:prod`.
-- **Vercel** (root `client`, framework Vite): env `VITE_API_URL=<render url>/api`. `client/vercel.json` already rewrites every path to `index.html`.
+- **Neon**: create a project, copy the connection string (`postgresql://…?sslmode=require`).
+- **Seed Neon from the laptop** (Render's free plan has no shell): `cd server && DATABASE_URL='<neon url>' DB_SSL=true npm run seed`.
+- **Render**: Dashboard → New → **Blueprint** → this repo. `render.yaml` sets root `server`, build `npm install --include=dev && npm run build` (NODE_ENV=production would skip TypeScript otherwise), start `npm start`, health check `/api/health`, and generates `JWT_SECRET`. Fill in `DATABASE_URL`, `CLIENT_ORIGIN` (exact Vercel URL, no trailing slash) and `GROQ_API_KEY`.
+- **Vercel**: import the repo, root directory `client`, framework Vite, env `VITE_API_URL=https://<render-service>.onrender.com/api`. `client/vercel.json` already rewrites every route to `index.html`.
+- After Vercel gives the final URL, put it in Render's `CLIENT_ORIGIN` and redeploy Render.
+- **Keep it awake**: free Render services sleep after 15 minutes and take about a minute to wake. Add a free uptime monitor (UptimeRobot or cron-job.org) hitting `https://<render-service>.onrender.com/api/health` every 10 minutes during judging.
+- **Groq**: `llama-3.3-70b-versatile` was shut down for free/developer tiers on 16 Aug 2026. Default model is `openai/gpt-oss-120b` (sent with `reasoning_effort: "low"`); a template plan is used if Groq fails.
 
 ## Timeline
 - **Fri**: backend ✅ · all frontend screens ✅ · Groq key · first deploy.

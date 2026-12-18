@@ -1,0 +1,30 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repo.
+# Free web services sleep after 15 minutes without traffic; see "Keep it awake" in CLAUDE.md.
+services:
+  - type: web
+    name: skillswap-api
+    runtime: node
+    plan: free
+    rootDir: server
+    # NODE_ENV=production makes npm skip devDependencies, and the build needs TypeScript.
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SYNC
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      # Filled in on the dashboard (Render asks for these when you create the Blueprint):
+      - key: DATABASE_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

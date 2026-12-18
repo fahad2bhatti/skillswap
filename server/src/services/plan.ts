@@ -55,6 +55,8 @@ Each list has exactly ${input.sessions} items. Titles under 60 characters, goals
         model: config.groqModel,
         temperature: 0.4,
         response_format: { type: "json_object" },
+        // gpt-oss models think before answering; a short think keeps the plan under the timeout.
+        ...(config.groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         messages: [
           { role: "system", content: "You write short, practical session plans for peer mentoring. Output valid JSON only." },
           { role: "user", content: prompt },
