@@ -273,3 +273,14 @@
 @media (prefers-reduced-motion: reduce) {
   .spot-lift:hover { transform: none; }
 }
+
+/* A skill logo arriving on the hero orbit. */
+.orbit-pop {
+  animation: orbit-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes orbit-pop {
+  from { transform: scale(0.3) rotate(-30deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-pop { animation: none; }
+}

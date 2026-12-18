@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar'
 import { Logo } from '@/components/Logo'
 import { Magnetic } from '@/components/Magnetic'
 import { ProgressBar } from '@/components/ProgressBar'
+import { SkillOrbit } from '@/components/SkillOrbit'
 import { Splash } from '@/components/Splash'
 import { SwapKnot } from '@/components/SwapKnot'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -181,10 +182,11 @@ export function LandingPage() {
               transition={{ duration: 0.6, ease: 'easeOut', delay: 0.25 }}
             >
               <SwapKnot pointerRef={pointer} className="absolute inset-0" />
+              <SkillOrbit pointerRef={pointer} className="absolute inset-0" />
 
               <motion.div
                 style={{ x: nearX, y: nearY }}
-                className="absolute top-5 left-5 flex items-center gap-3 rounded-2xl border border-border bg-card/90 p-3 transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-xl shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:top-8 sm:left-8"
+                className="absolute top-5 left-5 z-10 flex items-center gap-3 rounded-2xl border border-border bg-card/90 p-3 transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-xl shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:top-8 sm:left-8"
                 aria-hidden
               >
                 <Avatar name="Sara Ahmed" className="size-10" />
@@ -198,7 +200,7 @@ export function LandingPage() {
 
               <motion.div
                 style={{ x: farX, y: farY }}
-                className="absolute right-5 bottom-5 hidden w-[min(300px,calc(100%-40px))] sm:flex flex-col gap-3 rounded-2xl border border-border bg-card/90 p-4 transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-xl shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:right-8 sm:bottom-8"
+                className="absolute right-5 bottom-5 z-10 hidden w-[min(300px,calc(100%-40px))] sm:flex flex-col gap-3 rounded-2xl border border-border bg-card/90 p-4 transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-xl shadow-[0_18px_40px_-20px_rgb(23_32_51/0.35)] backdrop-blur sm:right-8 sm:bottom-8"
                 aria-hidden
               >
                 <div className="flex items-center gap-2">
