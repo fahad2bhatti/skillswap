@@ -43,8 +43,8 @@ export function MatchCard({ match }: { match: Match }) {
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {iTeach[0] && <SkillChip tone="teach">You can teach {iTeach[0].name}</SkillChip>}
-        {theyTeach[0] && <SkillChip tone="learn">They can teach {theyTeach[0].name}</SkillChip>}
+        {iTeach[0] && <SkillChip tone="teach" skill={iTeach[0].name}>You can teach {iTeach[0].name}</SkillChip>}
+        {theyTeach[0] && <SkillChip tone="learn" skill={theyTeach[0].name}>They can teach {theyTeach[0].name}</SkillChip>}
         {theyTeach.length + iTeach.length > 2 && (
           <SkillChip tone="neutral">+{theyTeach.length + iTeach.length - (theyTeach[0] ? 1 : 0) - (iTeach[0] ? 1 : 0)} more</SkillChip>
         )}

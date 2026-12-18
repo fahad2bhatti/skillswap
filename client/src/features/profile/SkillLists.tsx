@@ -17,7 +17,7 @@ export function SkillLists({ skills, highlight }: { skills: MySkill[]; highlight
         <ul className="flex flex-wrap gap-1.5">
           {items.map((s) => (
             <li key={s.skillId}>
-              <SkillChip tone={tone} className={highlight?.has(s.skillId) ? 'ring-2 ring-current/40' : undefined}>
+              <SkillChip tone={tone} skill={s.name} className={highlight?.has(s.skillId) ? 'ring-2 ring-current/40' : undefined}>
                 {s.name}
                 <span className="font-normal opacity-80">· {levelLabel(s.level)}</span>
               </SkillChip>

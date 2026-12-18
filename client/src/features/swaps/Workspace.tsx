@@ -17,6 +17,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { ago, firstName, sessions as nSessions } from '@/lib/format'
 import { burst } from '@/lib/sparks'
 import { cn } from '@/lib/utils'
+import { SkillLogo } from '@/components/SkillLogo'
 import { LogSessionForm } from './LogSessionForm'
 import { StatusChip } from './StatusChip'
 
@@ -64,7 +65,8 @@ export function PlanChecklist({ who, skill, steps, done }: { who: string; skill:
         <Avatar name={who === 'You' ? (me?.name ?? 'You') : who} className="size-11" />
         <div className="flex min-w-0 flex-col">
           <h2 className="text-base font-bold">{who === 'You' ? 'You teach' : `${firstName(who)} teaches`}</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <SkillLogo name={skill} className="size-4" />
             {skill} · {done} of {steps.length} done
           </p>
         </div>

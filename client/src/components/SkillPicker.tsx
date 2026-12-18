@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LEVELS, MAX_SKILLS } from '@/lib/levels'
 import { cn } from '@/lib/utils'
+import { SkillLogo } from './SkillLogo'
 
 type Props = {
   tone: 'teach' | 'learn'
@@ -81,7 +82,10 @@ export function SkillPicker({ tone, value, onChange, blocked, blockedNote, level
               const name = byId.get(skillId)?.name ?? 'Unknown skill'
               return (
                 <li key={skillId} className="flex items-center gap-2 py-1.5 pr-1.5 pl-3">
-                  <span className={cn('rounded-full px-2.5 py-1 text-sm font-semibold', chipTones[tone])}>{name}</span>
+                  <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold', chipTones[tone])}>
+                    <SkillLogo name={name} className="size-4" />
+                    {name}
+                  </span>
                   <label className="sr-only" htmlFor={`${tone}-level-${skillId}`}>
                     {levelLabel} for {name}
                   </label>
@@ -132,8 +136,9 @@ export function SkillPicker({ tone, value, onChange, blocked, blockedNote, level
                     type="button"
                     onClick={() => add(s.id)}
                     disabled={isBlocked || full}
-                    className="min-h-11 rounded-full bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground outline-none transition-colors duration-150 hover:bg-[#DDE3EC] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:line-through"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground outline-none transition-colors duration-150 hover:bg-[#DDE3EC] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:line-through"
                   >
+                    <SkillLogo name={s.name} className="size-4" />
                     {s.name}
                     {isBlocked && <span className="sr-only"> (in your other list)</span>}
                   </button>

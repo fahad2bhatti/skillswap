@@ -4,6 +4,7 @@ import { Avatar } from '@/components/Avatar'
 import { Card } from '@/components/Card'
 import { ProgressBar } from '@/components/ProgressBar'
 import { SkillChip } from '@/components/SkillChip'
+import { SkillLogo } from '@/components/SkillLogo'
 import { buttonVariants } from '@/components/ui/button'
 import { firstName } from '@/lib/format'
 
@@ -31,8 +32,11 @@ export function ActiveSwaps({ swaps }: { swaps: Swap[] }) {
                     <Avatar name={name} className="size-9" />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold">{name}</span>
-                      <span className="truncate text-sm text-muted-foreground">
-                        {s.theyTeach.name} for {s.iTeach.name}
+                      <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+                        <SkillLogo name={s.theyTeach.name} />
+                        <span className="truncate">
+                          {s.theyTeach.name} for {s.iTeach.name}
+                        </span>
                       </span>
                     </div>
                     {s.status === 'accepted' ? (

@@ -43,8 +43,8 @@ export function SwapCard({ swap }: { swap: SwapListItem }) {
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        <SkillChip tone="learn">They teach {swap.theyTeach.name}</SkillChip>
-        <SkillChip tone="teach">You teach {swap.iTeach.name}</SkillChip>
+        <SkillChip tone="learn" skill={swap.theyTeach.name}>They teach {swap.theyTeach.name}</SkillChip>
+        <SkillChip tone="teach" skill={swap.iTeach.name}>You teach {swap.iTeach.name}</SkillChip>
         <SkillChip tone="neutral">{swap.sessionsEach} sessions each</SkillChip>
       </div>
 
