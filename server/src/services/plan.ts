@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { config } from "../config";
+import { groqFetch } from "./groq";
 import type { PlanStep, SwapPlan } from "../entities/Swap";
 
 const stepSchema = z.object({
@@ -47,22 +48,16 @@ Each list has exactly ${input.sessions} items. Titles under 60 characters, goals
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);
   try {
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.groqApiKey}` },
-      body: JSON.stringify({
-        model: config.groqModel,
+    const res = await groqFetch({
         temperature: 0.4,
         response_format: { type: "json_object" },
         // gpt-oss models think before answering; a short think keeps the plan under the timeout.
-        ...(config.groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+        reasoning_effort: "low",
         messages: [
           { role: "system", content: "You write short, practical session plans for peer mentoring. Output valid JSON only." },
           { role: "user", content: prompt },
         ],
-      }),
-    });
+    }, { signal: controller.signal });
     if (!res.ok) throw new Error(`Groq responded ${res.status}`);
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const raw = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
@@ -113,21 +108,15 @@ Reply with JSON only, exactly this shape: {"legs":[[{"title":"...","goal":"..."}
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
     try {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.groqApiKey}` },
-        body: JSON.stringify({
-          model: config.groqModel,
+      const res = await groqFetch({
           temperature: 0.4,
           response_format: { type: "json_object" },
-          ...(config.groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+          reasoning_effort: "low",
           messages: [
             { role: "system", content: "You write short, practical session plans for peer mentoring. Output valid JSON only." },
             { role: "user", content: prompt },
           ],
-        }),
-      });
+      }, { signal: controller.signal });
       if (!res.ok) throw new Error(`Groq responded ${res.status}`);
       const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const raw = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");

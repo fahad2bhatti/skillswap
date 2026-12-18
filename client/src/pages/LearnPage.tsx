@@ -149,6 +149,7 @@ function ProgressPanel({ path, level }: { path: LearningPath; level: SkillLevel 
         </div>
         <Button
           size="lg"
+          className="flex-none sm:w-auto sm:px-6"
           disabled={starting.isLoading}
           onClick={async (e) => {
             const el = e.currentTarget

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { In, IsNull, Not } from "typeorm";
 import { config } from "../config";
+import { groqFetch } from "./groq";
 import { db } from "../data-source";
 import type { QuizQuestion, SkillQuiz } from "../entities/SkillQuiz";
 import type { SkillLevel } from "../entities/UserSkill";
@@ -74,22 +75,16 @@ async function callGroq(prompt: string, jsonMode: boolean): Promise<QuizQuestion
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
   try {
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.groqApiKey}` },
-      body: JSON.stringify({
-        model: config.groqModel,
+    const res = await groqFetch({
         temperature: 0.4,
         max_completion_tokens: 4096,
         ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-        ...(config.groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+        reasoning_effort: "low",
         messages: [
           { role: "system", content: SYSTEM },
           { role: "user", content: prompt },
         ],
-      }),
-    });
+    }, { signal: controller.signal });
     const body = await res.text();
     if (!res.ok) {
       // JSON mode can reject an almost-right reply; Groq sends it back as failed_generation.

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { config } from "../config";
+import { groqFetch } from "./groq";
 import { db } from "../data-source";
 import type { LearningPathData, LearningResource, RoadmapStep } from "../entities/LearningPath";
 
@@ -179,25 +180,21 @@ Reply with JSON only, no prose, exactly this shape:
 Roadmap: 5 or 6 steps from my level to building a real project, each with 3 to 5 short topics.
 Resources${search ? " (only links you actually found in your search results)" : ""}: 4 or more specific YouTube videos or playlists (full https://www.youtube.com/watch?v=... or /playlist?list=... links, popular and recent, English or Urdu/Hindi), the official documentation, and 1 or 2 free courses or articles. "why" is one short sentence. No emoji.`;
 
-  const res = await fetchWithTimeout(
-    "https://api.groq.com/openai/v1/chat/completions",
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), search ? 55_000 : 25_000);
+  const res = await groqFetch(
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.groqApiKey}` },
-      body: JSON.stringify({
-        model: config.groqModel,
-        temperature: 0.3,
-        messages: [
-          { role: "system", content: "You are a careful mentor who recommends only real, working learning resources. Output valid JSON only." },
-          { role: "user", content: prompt },
-        ],
-        ...(search
-          ? { tools: [{ type: "browser_search" }], tool_choice: "required", reasoning_effort: "low", max_completion_tokens: 4096 }
-          : { response_format: { type: "json_object" }, reasoning_effort: "low" }),
-      }),
+      temperature: 0.3,
+      messages: [
+        { role: "system", content: "You are a careful mentor who recommends only real, working learning resources. Output valid JSON only." },
+        { role: "user", content: prompt },
+      ],
+      ...(search
+        ? { tools: [{ type: "browser_search" }], tool_choice: "required", reasoning_effort: "low", max_completion_tokens: 4096 }
+        : { response_format: { type: "json_object" }, reasoning_effort: "low" }),
     },
-    search ? 55_000 : 25_000,
-  );
+    { signal: controller.signal, search },
+  ).finally(() => clearTimeout(timer));
   if (!res.ok) throw new Error(`Groq responded ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   return answerSchema.parse(extractJson(data.choices?.[0]?.message?.content ?? ""));
