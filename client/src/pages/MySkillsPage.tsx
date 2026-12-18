@@ -1,5 +1,6 @@
+import { BadgeCheck, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useMeQuery } from '@/api/authApi'
 import { errorMessage } from '@/api/baseApi'
@@ -33,6 +34,17 @@ export function MySkillsPage() {
     <div className="flex flex-col gap-4 pb-20 lg:pb-0">
       <PageHeader title="My skills" subtitle="Changes update your matches straight away." back="/profile" />
       <GithubImport initialUsername={me?.githubUsername ?? ''} teach={teach} onChange={setTeach} blocked={new Set(learn.map((l) => l.skillId))} />
+      <Link
+        to="/skill-check"
+        className="spot spot-lift flex items-center gap-3 rounded-xl border border-border bg-[radial-gradient(120%_140%_at_0%_0%,#EEE9FB_0%,#FFFFFF_65%)] p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <BadgeCheck className="size-8 flex-none text-[#7046D8]" aria-hidden />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-bold">AI Skill Check</span>
+          <span className="text-sm text-muted-foreground">Pass a 5-question AI quiz to get a Verified badge on the skills you teach.</span>
+        </span>
+        <ChevronRight className="size-5 flex-none text-muted-foreground" aria-hidden />
+      </Link>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section aria-labelledby="teach-title" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
           <h2 id="teach-title" className="text-base font-bold text-teach">

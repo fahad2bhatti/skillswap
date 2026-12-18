@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { skillsWithVerification } from "../services/skillCheck";
 import rateLimit from "express-rate-limit";
 import { In } from "typeorm";
 import { z } from "zod";
@@ -122,7 +123,7 @@ profileRouter.get(
       githubUsername: user.githubUsername,
       isBot: user.isBot,
       memberSince: user.createdAt,
-      skills: user.skills.map((s) => ({ skillId: s.skillId, name: s.skill.name, category: s.skill.category, type: s.type, level: s.level })),
+      skills: await skillsWithVerification(user.id, user.skills),
       stats: await getUserStats(id),
       reviews: visibleReviews.map((r) => ({
         id: r.id,

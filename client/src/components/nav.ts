@@ -14,6 +14,7 @@ export const SIDEBAR_ITEMS: { to: string; label: string; tab?: string; badge?: s
   { to: '/home', label: 'Dashboard' },
   { to: '/discover', label: 'Discover' },
   { to: '/learn', label: 'AI Learning Path', badge: 'AI' },
+  { to: '/skill-check', label: 'AI Skill Check', badge: 'AI' },
   { to: '/profile/skills', label: 'My Skills' },
   { to: '/swaps?tab=incoming', label: 'Swap Requests', tab: 'incoming' },
   { to: '/swaps?tab=active', label: 'My Exchanges', tab: 'active' },

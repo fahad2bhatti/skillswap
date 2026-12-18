@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Award, BookOpenCheck, Bot, FileSignature, Scale, Sparkles, Users } from 'lucide-react'
+import { ArrowLeftRight, Award, BadgeCheck, BookOpenCheck, Bot, FileSignature, Repeat2, Scale, Sparkles, Users } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -48,6 +48,18 @@ function SwapFilmSection() {
 }
 
 const FEATURES = [
+  {
+    icon: Repeat2,
+    title: 'Swap circles',
+    text: 'No one swaps with you directly? Three people can: you teach one, they teach another, that person teaches you.',
+    tag: 'New',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'AI Skill Check',
+    text: 'Pass a timed 5-question quiz the AI writes at your level and the skills you teach get a Verified badge.',
+    tag: 'New',
+  },
   {
     icon: Sparkles,
     title: 'AI Learning Path',
@@ -244,7 +256,7 @@ export function LandingPage() {
             </h2>
             <p className="text-muted-foreground">AI does the planning and the searching. The ledger does the bookkeeping. You do the learning.</p>
           </div>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text, tag }) => (
               <li
                 key={title}

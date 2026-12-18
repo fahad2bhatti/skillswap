@@ -2,6 +2,7 @@ import { In, Not } from "typeorm";
 import { db } from "../data-source";
 import type { User } from "../entities/User";
 import { LEVELS, type SkillLevel, type UserSkill } from "../entities/UserSkill";
+import { verifiedSkills } from "./skillCheck";
 import { getStats } from "./stats";
 
 /**
@@ -19,6 +20,8 @@ export interface SkillRef {
   id: number;
   name: string;
   level: SkillLevel;
+  /** Teacher passed an AI Skill Check for it. */
+  verified?: boolean;
 }
 
 export interface Match {
@@ -92,6 +95,7 @@ export async function findMatches(meId: string, limit = 30): Promise<Match[]> {
   for (const s of openSwaps) swapWith.set(s.requesterId === meId ? s.receiverId : s.requesterId, s.id);
 
   const stats = await getStats(others.map((o) => o.id));
+  const verified = await verifiedSkills([meId, ...others.map((o) => o.id)]);
   const matches: Match[] = [];
 
   for (const them of others) {
@@ -152,7 +156,10 @@ export async function findMatches(meId: string, limit = 30): Promise<Match[]> {
       id: p.teacher.skillId,
       name: p.teacher.skill.name,
       level: p.teacher.level,
+      verified: verified.get(p.teacher.userId)?.has(p.teacher.skillId) ?? false,
     });
+    const theirVerified = theyTeach.filter((p) => verified.get(them.id)?.has(p.teacher.skillId));
+    if (theirVerified.length) reasons.push(`Verified by AI in ${theirVerified.map((p) => p.teacher.skill.name).join(", ")}`);
 
     matches.push({
       user: {

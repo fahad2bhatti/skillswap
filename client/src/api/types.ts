@@ -17,6 +17,8 @@ export interface MySkill {
   category: string
   type: SkillType
   level: SkillLevel
+  /** Teach skill that passed an AI Skill Check. */
+  verified?: boolean
 }
 
 export interface Me {
@@ -138,6 +140,7 @@ export interface SkillRef {
   id: number
   name: string
   level: SkillLevel
+  verified?: boolean
 }
 
 export interface Match {
@@ -294,3 +297,21 @@ export interface CircleView {
 }
 
 export type CircleListItem = Omit<CircleView, 'sessions'> & { waitingForMe: number }
+
+export interface SkillQuizView {
+  id: string
+  skill: { id: number; name: string }
+  level: string
+  source: 'ai' | 'bank'
+  pass: number
+  questions: { question: string; options: string[] }[]
+}
+
+export interface SkillQuizResult {
+  skill: { id: number; name: string }
+  score: number
+  total: number
+  pass: number
+  passed: boolean
+  review: { question: string; options: string[]; chosen: number; answer: number; explanation: string }[]
+}

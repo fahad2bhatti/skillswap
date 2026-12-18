@@ -11,6 +11,7 @@ import { authRouter } from "./routes/auth";
 import { dashboardRouter } from "./routes/dashboard";
 import { learningRouter } from "./routes/learning";
 import { circlesRouter } from "./routes/circles";
+import { skillCheckRouter } from "./routes/skillCheck";
 import { profileRouter } from "./routes/profile";
 import { swapsRouter } from "./routes/swaps";
 import { ensureCatalog } from "./services/demo";
@@ -62,6 +63,7 @@ app.use("/api", profileRouter);
 app.use("/api", dashboardRouter);
 app.use("/api", learningRouter);
 app.use("/api", circlesRouter);
+app.use("/api", skillCheckRouter);
 app.use("/api", swapsRouter);
 
 app.use("/api", (_req, res) => {

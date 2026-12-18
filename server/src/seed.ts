@@ -109,7 +109,7 @@ function randomPerson(i: number): SeedUser {
 async function main() {
   await AppDataSource.initialize();
   console.log("Wiping tables…");
-  await AppDataSource.query(`TRUNCATE circles, learning_paths, reviews, sessions, swaps, user_skills, users, skills RESTART IDENTITY CASCADE`);
+  await AppDataSource.query(`TRUNCATE skill_verifications, skill_quizzes, circles, learning_paths, reviews, sessions, swaps, user_skills, users, skills RESTART IDENTITY CASCADE`);
   await db.skills().insert(SKILL_CATALOG);
 
   const passwordHash = await bcrypt.hash("skillswap123", 10);
@@ -132,6 +132,17 @@ async function main() {
     );
     await addSkills(user.id, p.skills);
     users.push({ user, seed: p });
+  }
+
+  // Demo partners already passed an AI Skill Check in their main skill.
+  const verifiedSeed: [string, string][] = [
+    [DEMO_PARTNERS.sara, "Flutter"], [DEMO_PARTNERS.hamza, "Python"], [DEMO_PARTNERS.ayesha, "Docker"],
+    [DEMO_PARTNERS.mehwish, "Kotlin"], ["zainab.hussain@skillswap.pk", "Figma"],
+  ];
+  for (const [email, skillName] of verifiedSeed) {
+    const u = users.find((x) => x.user.email === email)?.user;
+    const sk = await db.skills().findOneBy({ name: skillName });
+    if (u && sk) await db.skillVerifications().save(db.skillVerifications().create({ userId: u.id, skillId: sk.id, score: 5, total: 5, level: "advanced" }));
   }
 
   // Past swaps between seeded people so trust scores and reviews differ.

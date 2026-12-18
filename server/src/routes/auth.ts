@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
+import { skillsWithVerification } from "../services/skillCheck";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { db } from "../data-source";
@@ -35,7 +36,7 @@ export async function meView(id: string) {
     city: user.city,
     githubUsername: user.githubUsername,
     isDemo: user.isDemo,
-    skills: user.skills.map((s) => ({ skillId: s.skillId, name: s.skill.name, category: s.skill.category, type: s.type, level: s.level })),
+    skills: await skillsWithVerification(user.id, user.skills),
     stats: await getUserStats(user.id),
   };
 }
