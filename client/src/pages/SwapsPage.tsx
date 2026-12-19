@@ -1,6 +1,6 @@
 import { ArrowLeftRight, Inbox, Send, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useSwapsQuery } from '@/api/swapsApi'
 import type { SwapListItem } from '@/api/types'
@@ -26,6 +26,7 @@ export function SwapsPage() {
   const { data, isLoading, isError, error, refetch } = useSwapsQuery(undefined, { refetchOnMountOrArgChange: true })
   const [params, setParams] = useSearchParams()
   const counts = Object.fromEntries(TABS.map((t) => [t.id, (data ?? []).filter(t.filter).length])) as Record<Tab, number>
+  const reduce = useReducedMotion()
   const fromUrl = params.get('tab') as Tab | null
   const tab: Tab = fromUrl && TABS.some((t) => t.id === fromUrl) ? fromUrl : counts.incoming > 0 ? 'incoming' : 'active'
   const current = TABS.find((t) => t.id === tab)!
@@ -48,10 +49,18 @@ export function SwapsPage() {
             aria-controls="swap-panel"
             onClick={() => setParams({ tab: t.id }, { replace: true })}
             className={cn(
-              'flex min-h-11 flex-none items-center gap-1 rounded-full px-3 text-sm font-semibold sm:px-4 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring',
-              tab === t.id ? 'bg-accent text-teach' : 'bg-secondary text-secondary-foreground hover:bg-[#DDE3EC]',
+              'relative isolate flex min-h-11 flex-none items-center gap-1 rounded-full px-3 text-sm font-semibold sm:px-4 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring',
+              tab === t.id ? 'text-teach' : 'bg-secondary text-secondary-foreground hover:bg-[#DDE3EC]',
             )}
           >
+            {/* The highlight slides from tab to tab. */}
+            {tab === t.id && (
+              <motion.span
+                layoutId="swap-tab-pill"
+                className="absolute inset-0 -z-10 rounded-full bg-accent ring-1 ring-primary/20"
+                transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 38 }}
+              />
+            )}
             {t.label}
             {data && counts[t.id] > 0 && <span className="tabular-nums">{counts[t.id]}</span>}
           </button>

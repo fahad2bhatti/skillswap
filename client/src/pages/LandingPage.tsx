@@ -1,11 +1,12 @@
 import { ArrowLeftRight, Award, BadgeCheck, BookOpenCheck, Bot, FileSignature, Repeat2, Scale, Sparkles, Users } from 'lucide-react'
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/Avatar'
 import { Logo } from '@/components/Logo'
 import { Magnetic } from '@/components/Magnetic'
 import { ProgressBar } from '@/components/ProgressBar'
+import { Reveal } from '@/components/Reveal'
 import { SkillOrbit } from '@/components/SkillOrbit'
 import { Splash } from '@/components/Splash'
 import { SwapKnot } from '@/components/SwapKnot'
@@ -71,6 +72,45 @@ const FEATURES = [
   { icon: Award, title: 'Shareable certificate', text: 'Finish the swap and both of you get a real certificate with a link and a PDF.' },
 ]
 
+/**
+ * Sticky "Book" bar: once the hero's buttons scroll away, a slim bar slides up from the bottom
+ * so the demo is always one tap away.
+ */
+function StickyDemoBar({ watch, onStart, busy }: { watch: { current: HTMLElement | null }; onStart: () => void; busy: boolean }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const el = watch.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < 0))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [watch])
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+          className="fixed inset-x-0 bottom-0 z-40 p-3 sm:bottom-4 sm:p-0"
+        >
+          <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-border bg-card/95 p-2.5 pl-4 shadow-[0_20px_50px_-20px_rgb(23_32_51/0.5)] backdrop-blur">
+            <Logo className="hidden h-7 sm:block" />
+            <span className="min-w-0 flex-1 text-sm font-semibold">
+              <span className="sm:hidden">See a whole swap in 2 minutes</span>
+              <span className="hidden sm:inline">Swap skills, keep it fair. Try it with a demo account.</span>
+            </span>
+            <Button className="btn-shimmer flex-none px-5" disabled={busy} onClick={(e) => { burstFrom(e.currentTarget); onStart() }}>
+              {busy ? 'Preparing…' : 'Try Demo'}
+            </Button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 const STEPS = [
   { icon: Users, title: 'Match', text: 'Find someone who teaches what you want and wants what you teach.' },
   { icon: FileSignature, title: 'Sign', text: 'Agree a session plan. Both of you sign the swap contract.' },
@@ -79,6 +119,8 @@ const STEPS = [
 
 export function LandingPage() {
   const { start, isLoading } = useTryDemo()
+  const heroCta = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
   const pointer = useRef({ x: 0, y: 0 })
   const px = useMotionValue(0)
   const py = useMotionValue(0)
@@ -159,7 +201,7 @@ export function LandingPage() {
               Your skills are your currency. Teach what you know, learn what you need, and the Skill Ledger makes sure nobody walks away owing.
             </p>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div ref={heroCta} className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Magnetic className="sm:w-auto">
                 <Button
                   size="lg"
@@ -249,6 +291,7 @@ export function LandingPage() {
           ))}
         </ol>
 
+        <Reveal>
         <section id="features" aria-labelledby="features-title" className="flex scroll-mt-6 flex-col gap-4">
           <div className="flex flex-col gap-1">
             <h2 id="features-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -257,9 +300,13 @@ export function LandingPage() {
             <p className="text-muted-foreground">AI does the planning and the searching. The ledger does the bookkeeping. You do the learning.</p>
           </div>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, text, tag }) => (
-              <li
+            {FEATURES.map(({ icon: Icon, title, text, tag }, i) => (
+              <motion.li
                 key={title}
+                initial={reduce ? false : { opacity: 0, y: 24, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: (i % 3) * 0.08 }}
                 className={`spot spot-lift group flex flex-col gap-3 rounded-2xl border p-5 ${
                   tag ? 'border-transparent bg-[radial-gradient(120%_120%_at_0%_0%,#E8F6FA_0%,#EEE9FB_60%,#FDF0EC_100%)]' : 'border-border bg-card'
                 }`}
@@ -274,13 +321,17 @@ export function LandingPage() {
                 </div>
                 <span className="text-lg font-bold">{title}</span>
                 <span className="text-sm text-muted-foreground">{text}</span>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </section>
+        </Reveal>
 
-        <SwapFilmSection />
+        <Reveal>
+          <SwapFilmSection />
+        </Reveal>
       </div>
+      <StickyDemoBar watch={heroCta} onStart={start} busy={isLoading} />
     </div>
   )
 }

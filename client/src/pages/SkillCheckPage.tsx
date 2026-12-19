@@ -8,8 +8,10 @@ import { errorMessage } from '@/api/baseApi'
 import { useSkillsQuery, useUpdateSkillsMutation } from '@/api/profileApi'
 import { useSkillCheckAttemptQuery, useSkillCheckHistoryQuery, useStartSkillCheckMutation, useSubmitSkillCheckMutation } from '@/api/skillCheckApi'
 import type { SkillLevel, SkillQuizResult, SkillQuizView } from '@/api/types'
+import { CountUp } from '@/components/CountUp'
 import { PageHeader } from '@/components/PageHeader'
 import { SkillLogo } from '@/components/SkillLogo'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ago } from '@/lib/format'
 import { burst, GOLD } from '@/lib/sparks'
@@ -244,7 +246,7 @@ function Record({ onOpen }: { onOpen: (id: string) => void }) {
     { label: 'Attempts', value: summary.attempts },
     { label: 'Passed', value: summary.passed },
     { label: 'Skills verified', value: summary.skillsVerified },
-    { label: 'Average score', value: `${summary.averageScore}/5` },
+    { label: 'Average score', value: summary.averageScore, suffix: '/5', decimals: 1 },
   ]
   return (
     <section id="record" aria-labelledby="record-title" className="flex scroll-mt-24 flex-col gap-3">
@@ -255,7 +257,9 @@ function Record({ onOpen }: { onOpen: (id: string) => void }) {
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-card p-3">
             <dt className="text-sm text-muted-foreground">{s.label}</dt>
-            <dd className="text-2xl font-bold tabular-nums">{s.value}</dd>
+            <dd className="text-2xl font-bold tabular-nums">
+              <CountUp value={s.value} suffix={'suffix' in s ? s.suffix : ''} decimals={'decimals' in s ? s.decimals : 0} />
+            </dd>
           </div>
         ))}
       </dl>
@@ -352,7 +356,23 @@ export function SkillCheckPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="AI Skill Check" subtitle="Verify the skills you teach." back="/profile/skills" />
-      {attempt ? (
+      {isLoading && !quiz ? (
+        <section aria-busy="true" aria-label="AI is writing your quiz" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <p className="flex items-center gap-2 font-semibold" role="status">
+            <Bot className="size-5 text-teach" aria-hidden /> AI is writing 5 questions at your level…
+          </p>
+          <div className="flex gap-1.5">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-1.5 flex-1 rounded-full" />
+            ))}
+          </div>
+          <Skeleton className="h-7 w-4/5" />
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-xl" />
+          ))}
+          <Skeleton className="h-12 w-full" />
+        </section>
+      ) : attempt ? (
         <PastAttempt
           id={attempt}
           onBack={() => {

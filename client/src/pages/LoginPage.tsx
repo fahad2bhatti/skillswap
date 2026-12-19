@@ -25,7 +25,8 @@ export function LoginPage() {
   const signIn = useSignIn()
   const [apiError, setApiError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
-  const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) })
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) })
+  const emailOk = schema.shape.email.safeParse(watch('email') ?? '').success
 
   const onSubmit = handleSubmit(async (values) => {
     setApiError(null)
@@ -45,7 +46,7 @@ export function LoginPage() {
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormError message={apiError} />
-        <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} valid={emailOk} {...register('email')} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password">Password</Label>
           <div className="flex gap-2">

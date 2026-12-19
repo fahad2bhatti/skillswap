@@ -8,6 +8,7 @@ import type { CircleView } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
 import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { CountUp } from '@/components/CountUp'
 import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { PageSkeleton } from '@/components/PageSkeleton'
@@ -340,7 +341,9 @@ export function CirclePage() {
             members={circle.members.map((m) => ({ name: m.name, isMe: m.isMe, signed: circle.status === 'proposed' ? m.signed : undefined, teaches: m.teaches.name, given: m.given }))}
             center={
               <>
-                <span className="text-3xl font-bold tabular-nums">{circle.status === 'proposed' ? `${circle.members.filter((m) => m.signed).length}/3` : `${circle.percent}%`}</span>
+                <span className="text-3xl font-bold tabular-nums">
+                  {circle.status === 'proposed' ? `${circle.members.filter((m) => m.signed).length}/3` : <CountUp value={circle.percent} suffix="%" />}
+                </span>
                 <span className="text-xs font-semibold text-muted-foreground">{circle.status === 'proposed' ? 'signed' : 'of the loop done'}</span>
               </>
             }

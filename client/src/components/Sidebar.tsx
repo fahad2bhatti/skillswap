@@ -32,6 +32,7 @@ export function Sidebar() {
             <Link
               key={item.label}
               to={item.to}
+              data-fly={item.tab === 'incoming' ? 'swaps' : undefined}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',

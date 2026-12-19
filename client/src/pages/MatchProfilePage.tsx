@@ -1,3 +1,4 @@
+import { HeartButton } from '@/components/HeartButton'
 import { Link, useParams } from 'react-router-dom'
 import { useMeQuery } from '@/api/authApi'
 import { useUserQuery } from '@/api/profileApi'
@@ -28,7 +29,7 @@ export function MatchProfilePage() {
 
   return (
     <div className="flex flex-col gap-4 pb-20 lg:pb-0">
-      <PageHeader title="Profile" back="/discover" />
+      <PageHeader title="Profile" back="/discover" action={!isMe ? <HeartButton personId={user.id} name={user.name} className="border border-border bg-card" /> : undefined} />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <ProfileHeader user={user} />

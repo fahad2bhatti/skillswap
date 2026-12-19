@@ -293,3 +293,14 @@
 @keyframes circle-spin {
   to { transform: rotate(360deg); }
 }
+
+/* Button squeeze for clickable cards too. */
+.spot-lift:active,
+.lift:active {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot-lift:active,
+  .lift:active { transform: none; }
+}

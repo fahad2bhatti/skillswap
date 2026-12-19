@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftRight, Minus, Plus, UserX } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -14,10 +14,12 @@ import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { PageSkeleton } from '@/components/PageSkeleton'
+import { SendButton } from '@/components/SendButton'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { SkillChoice } from '@/features/discover/SkillChoice'
 import { firstName } from '@/lib/format'
+import { flyTo } from '@/lib/fly'
 import { burst } from '@/lib/sparks'
 
 // Same limits as the server's request schema.
@@ -38,6 +40,9 @@ export function RequestComposerPage() {
   const { data: matches, isLoading: matchesLoading } = useMatchesQuery()
   const [createSwap, { isLoading: sending }] = useCreateSwapMutation()
   const submitRef = useRef<HTMLButtonElement>(null)
+  const avatarRef = useRef<HTMLSpanElement>(null)
+  // True from the moment the request is created until the swap page opens.
+  const [sent, setSent] = useState(false)
   const match = matches?.find((m) => m.user.id === userId)
 
   const myTeach = (me?.skills ?? []).filter((s) => s.type === 'teach')
@@ -81,8 +86,12 @@ export function RequestComposerPage() {
     const r = submitRef.current?.getBoundingClientRect()
     try {
       const swap = await createSwap({ receiverId: user.id, ...values }).unwrap()
+      setSent(true)
       toast.success(`Request sent to ${first}.`)
       if (r) burst(r.left + r.width / 2, r.top + r.height / 2, { count: 36 })
+      // The request flies into Swap Requests, then the swap opens.
+      flyTo(submitRef.current, 'swaps', avatarRef.current)
+      await new Promise((ok) => setTimeout(ok, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900))
       navigate(`/swaps/${swap.id}`, { replace: true })
     } catch (err) {
       toast.error(errorMessage(err))
@@ -91,7 +100,8 @@ export function RequestComposerPage() {
 
   const header = <PageHeader title="New swap request" back={`/people/${user.id}`} />
 
-  if (match?.existingSwapId) {
+  // Right after sending, the refreshed match already points at the new swap: keep showing the sent form.
+  if (match?.existingSwapId && !sent) {
     return (
       <div className="flex flex-col gap-4">
         {header}
@@ -129,7 +139,9 @@ export function RequestComposerPage() {
         <ArrowLeftRight className="size-6 text-primary" aria-hidden />
         <div className="flex items-center gap-2">
           <span className="font-semibold">{user.name}</span>
-          <Avatar name={user.name} className="size-9 text-xs" />
+          <span ref={avatarRef} className="inline-flex rounded-full">
+            <Avatar name={user.name} className="size-9 text-xs" />
+          </span>
         </div>
       </section>
 
@@ -196,9 +208,7 @@ export function RequestComposerPage() {
           : `${first} must accept first. Nothing starts until you both sign the plan.`}
       </p>
 
-      <Button ref={submitRef} type="submit" size="lg" disabled={sending}>
-        {sending ? 'Sending…' : 'Send request'}
-      </Button>
+      <SendButton ref={submitRef} state={sent ? 'sent' : sending ? 'sending' : 'idle'} label={`Send request to ${first}`} sentLabel={`Sent to ${first}`} />
     </form>
   )
 }

@@ -9,6 +9,7 @@ export function BottomNav() {
         <NavLink
           key={to}
           to={to}
+          data-fly={to === '/swaps' ? 'swaps' : undefined}
           className={({ isActive }) =>
             cn(
               'flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',

@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/CountUp'
 import { Link } from 'react-router-dom'
 import type { Dashboard } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
@@ -42,7 +43,7 @@ export function ActiveSwaps({ swaps }: { swaps: Swap[] }) {
                     {s.status === 'accepted' ? (
                       <SkillChip tone={s.iSigned ? 'neutral' : 'warn'}>{s.iSigned ? `Waiting for ${firstName(name)}` : 'Sign the contract'}</SkillChip>
                     ) : (
-                      <span className="text-sm font-semibold tabular-nums">{s.progress.percent}%</span>
+                      <span className="text-sm font-semibold tabular-nums"><CountUp value={s.progress.percent} suffix="%" /></span>
                     )}
                   </div>
                   {s.status === 'active' && <ProgressBar value={s.progress.percent} label={`Progress with ${name}`} />}

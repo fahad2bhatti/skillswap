@@ -1,3 +1,4 @@
+import { HeartButton } from '@/components/HeartButton'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import type { Match } from '@/api/types'
@@ -40,6 +41,7 @@ export function MatchCard({ match }: { match: Match }) {
         ) : (
           <SkillChip tone="warn" className="flex-none">One-way</SkillChip>
         )}
+        <HeartButton personId={user.id} name={user.name} className="-mt-2 -mr-2" />
       </div>
 
       <div className="flex flex-wrap gap-1.5">

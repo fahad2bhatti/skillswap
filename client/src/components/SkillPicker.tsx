@@ -1,3 +1,4 @@
+import { flyTo } from '@/lib/fly'
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSkillsQuery } from '@/api/profileApi'
@@ -71,7 +72,7 @@ export function SkillPicker({ tone, value, onChange, blocked, blockedNote, level
       </div>
 
       <section aria-labelledby={`${tone}-selected`} className="flex flex-col gap-2">
-        <h2 id={`${tone}-selected`} className="text-sm font-semibold text-muted-foreground">
+        <h2 id={`${tone}-selected`} data-fly={`picked-${tone}`} className="w-fit text-sm font-semibold text-muted-foreground">
           Selected ({value.length}/{MAX_SKILLS})
         </h2>
         {value.length === 0 ? (
@@ -134,7 +135,10 @@ export function SkillPicker({ tone, value, onChange, blocked, blockedNote, level
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => add(s.id)}
+                    onClick={(e) => {
+                      flyTo(e.currentTarget, `picked-${tone}`)
+                      add(s.id)
+                    }}
                     disabled={isBlocked || full}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground outline-none transition-colors duration-150 hover:bg-[#DDE3EC] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:line-through"
                   >

@@ -1,3 +1,4 @@
+import { useSaved } from '@/lib/saved'
 import { SearchX, UsersRound, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
@@ -14,7 +15,7 @@ import { CircleSuggestions } from '@/features/circles/CircleSection'
 import { MatchCard } from '@/features/discover/MatchCard'
 import { staggerList } from '@/lib/motion'
 
-type Kind = 'all' | 'mutual' | 'uni'
+type Kind = 'all' | 'mutual' | 'uni' | 'saved'
 const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
 
 function Select({ id, label, value, onChange, children }: { id: string; label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
@@ -51,6 +52,7 @@ export function DiscoverPage() {
   const [kind, setKind] = useState<Kind>('all')
 
   const all = matches ?? []
+  const saved = useSaved(me?.id)
   const firstLearn = me?.skills.find((s) => s.type === 'learn')
   const skillOptions = [...new Set(all.flatMap((m) => m.theyTeach.map((s) => s.name)))].sort()
   const shown = all.filter(
@@ -58,7 +60,8 @@ export function DiscoverPage() {
       (!q || matchesText(m, q)) &&
       (!skill || m.theyTeach.some((s) => s.name === skill)) &&
       (!level || m.theyTeach.some((s) => s.level === level && (!skill || s.name === skill))) &&
-      (kind === 'all' || (kind === 'mutual' ? m.mutual : Boolean(me?.university) && m.user.university === me?.university)),
+      (kind === 'all' ||
+        (kind === 'saved' ? saved.includes(m.user.id) : kind === 'mutual' ? m.mutual : Boolean(me?.university) && m.user.university === me?.university)),
   )
   const filtered = Boolean(q || skill || level || kind !== 'all')
   const reset = () => {
@@ -95,6 +98,7 @@ export function DiscoverPage() {
           <option value="all">All matches</option>
           <option value="mutual">Mutual only</option>
           <option value="uni">Same university</option>
+          <option value="saved">Saved ♥{saved.length ? ` (${saved.length})` : ''}</option>
         </Select>
         {q && (
           <button
@@ -138,8 +142,14 @@ export function DiscoverPage() {
       ) : shown.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title={kind === 'uni' && !me?.university ? 'Add your university first' : 'Nobody fits these filters'}
-          text={kind === 'uni' && !me?.university ? 'Your profile has no university, so we cannot match on it.' : `${all.length} people match you overall.`}
+          title={kind === 'saved' && saved.length === 0 ? 'Nobody saved yet' : kind === 'uni' && !me?.university ? 'Add your university first' : 'Nobody fits these filters'}
+          text={
+            kind === 'saved' && saved.length === 0
+              ? 'Tap the heart on a match card to keep people you like here.'
+              : kind === 'uni' && !me?.university
+                ? 'Your profile has no university, so we cannot match on it.'
+                : `${all.length} people match you overall.`
+          }
           action={
             <Button variant="outline" onClick={reset}>
               Show all matches

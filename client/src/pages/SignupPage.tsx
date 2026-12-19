@@ -27,7 +27,16 @@ export function SignupPage() {
   const [registerUser, { isLoading }] = useRegisterMutation()
   const signIn = useSignIn()
   const [apiError, setApiError] = useState<string | null>(null)
-  const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) })
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) })
+  // Instant ticks: each field checks itself as you type, before any submit.
+  const v = watch()
+  const fields = schema.shape
+  const ok = {
+    name: fields.name.safeParse(v.name ?? '').success,
+    email: fields.email.safeParse(v.email ?? '').success,
+    password: fields.password.safeParse(v.password ?? '').success,
+    confirm: Boolean(v.confirm) && v.confirm === v.password && fields.password.safeParse(v.password ?? '').success,
+  }
 
   const onSubmit = handleSubmit(async ({ name, email, password }) => {
     setApiError(null)
@@ -47,10 +56,10 @@ export function SignupPage() {
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormError message={apiError} />
-        <Field id="name" label="Display name" autoComplete="name" error={errors.name?.message} {...register('name')} />
-        <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <Field id="password" label="Password" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-        <Field id="confirm" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
+        <Field id="name" label="Display name" autoComplete="name" error={errors.name?.message} valid={ok.name} {...register('name')} />
+        <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} valid={ok.email} {...register('email')} />
+        <Field id="password" label="Password" type="password" autoComplete="new-password" error={errors.password?.message} valid={ok.password} {...register('password')} />
+        <Field id="confirm" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} valid={ok.confirm} {...register('confirm')} />
         <Button type="submit" size="lg" disabled={isLoading}>
           {isLoading ? 'Creating account…' : 'Create account'}
         </Button>

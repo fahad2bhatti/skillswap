@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { CountUp } from './CountUp'
 
 type Props = { value: number; label: string; size?: number }
 
@@ -19,11 +20,11 @@ export function MatchRing({ value, label, size = 64 }: Props) {
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: v / 100 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-bold" style={{ fontSize: size * 0.24 }} aria-hidden>
-        {v}%
+        <CountUp value={v} suffix="%" />
       </span>
     </div>
   )
